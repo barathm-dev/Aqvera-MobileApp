@@ -1,5 +1,5 @@
-
 import { useState } from 'react';
+
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { homeStyles as styles } from './CustomerHomeStyles';
+import { products } from '../data/products';
 
 const categories = [
   { name: 'Purifiers', icon: '💧' },
@@ -20,54 +21,23 @@ const categories = [
   { name: 'Spares', icon: '🔧' },
 ];
 
-const sampleProducts = [
-  {
-    id: '1',
-    name: 'RO Water Purifier',
-    description: 'Advanced water purification',
-    price: 8999,
-    category: 'Purifiers',
-    image: '💧',
-  },
-  {
-    id: '2',
-    name: 'Water Dispenser',
-    description: 'Hot and cold water',
-    price: 4499,
-    category: 'Dispensers',
-    image: '🚰',
-  },
-  {
-    id: '3',
-    name: 'Booster Pump',
-    description: 'High pressure pump',
-    price: 1299,
-    category: 'Pumps',
-    image: '⚙️',
-  },
-  {
-    id: '4',
-    name: 'RO Filter Set',
-    description: 'Replacement filter set',
-    price: 999,
-    category: 'Filters',
-    image: '🧰',
-  },
-  {
-    id: '5',
-    name: 'Purifier Spare Kit',
-    description: 'Essential spare parts',
-    price: 599,
-    category: 'Spares',
-    image: '🔧',
-  },
-];
+const getCategoryIcon = (category) => {
+  const categoryIcons = {
+    Purifiers: '💧',
+    Dispensers: '🚰',
+    Pumps: '⚙️',
+    Filters: '🧰',
+    Spares: '🔧',
+  };
+
+  return categoryIcons[category] || '📦';
+};
 
 export default function CustomerHomeScreen({ user, onLogout }) {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const filteredProducts = sampleProducts.filter((product) => {
+  const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name
       .toLowerCase()
       .includes(searchText.toLowerCase());
@@ -223,13 +193,13 @@ export default function CustomerHomeScreen({ user, onLogout }) {
                 onPress={() =>
                   Alert.alert(
                     product.name,
-                    'Product details will be available in the next step.'
+                    product.description
                   )
                 }
               >
                 <View style={styles.productImage}>
                   <Text style={styles.productEmoji}>
-                    {product.image}
+                    {getCategoryIcon(product.category)}
                   </Text>
                 </View>
 
