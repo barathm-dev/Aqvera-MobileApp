@@ -33,7 +33,13 @@ const getCategoryIcon = (category) => {
   return categoryIcons[category] || '📦';
 };
 
-export default function CustomerHomeScreen({ user, onLogout }) {
+export default function CustomerHomeScreen({
+  user,
+  onLogout,
+  onProductPress,
+  onCartPress,
+  cartCount,
+}){
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -50,16 +56,22 @@ export default function CustomerHomeScreen({ user, onLogout }) {
   });
 
   const handleNavigation = (screen) => {
-    if (screen === 'Home') {
-      return;
-    }
+        if (screen === 'Home') {
+            return;
+        }
 
-    Alert.alert(
-      screen,
-      `${screen} screen will be developed next.`
-    );
-  };
+        if (screen === 'Cart') {
+            if (onCartPress) {
+            onCartPress();
+            }
+            return;
+        }
 
+        Alert.alert(
+            screen,
+            `${screen} screen will be developed next.`
+        );
+    };
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#F5FAFF" />
@@ -76,7 +88,7 @@ export default function CustomerHomeScreen({ user, onLogout }) {
             style={styles.headerButton}
             onPress={() => handleNavigation('Cart')}
           >
-            <Text style={styles.navIcon}>🛒</Text>
+            <Text style={styles.navIcon}> 🛒 {cartCount > 0 ? cartCount : ''}</Text>
           </Pressable>
         </View>
 
@@ -190,12 +202,7 @@ export default function CustomerHomeScreen({ user, onLogout }) {
               <Pressable
                 key={product.id}
                 style={styles.productCard}
-                onPress={() =>
-                  Alert.alert(
-                    product.name,
-                    product.description
-                  )
-                }
+               onPress={() => onProductPress(product)}
               >
                 <View style={styles.productImage}>
                   <Text style={styles.productEmoji}>

@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { styles } from './styles';
 import CustomerHomeScreen from './screens/CustomerHomeScreen';
+import ProductDetailsScreen from './screens/ProductDetailsScreen';
+import CartScreen from './screens/CartScreen';
+import CheckoutScreen from './screens/CheckoutScreen';
 
 import {
   Text,
@@ -41,6 +44,10 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
 
   const [loggedInUser, setLoggedInUser] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cartItems, setCartItems] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
 
   const handleLogin = async () => {
   if (!email.trim() || !password) {
@@ -130,9 +137,69 @@ export default function App() {
     try {
       await signOut(auth);
       setLoggedInUser(null);
+      setSelectedProduct(null);
     } catch (error) {
       Alert.alert('Logout Failed', error.message);
     }
+  };
+
+  const handleAddToCart = (product, quantity) => {
+    setCartItems((currentItems) => {
+      const existingItem = currentItems.find(
+        (item) => item.id === product.id
+      );
+
+      if (existingItem) {
+        return currentItems.map((item) =>
+          item.id === product.id
+            ? {
+                ...item,
+                quantity: Math.min(
+                  item.quantity + quantity,
+                  item.stock
+                ),
+              }
+            : item
+        );
+      }
+
+      return [
+        ...currentItems,
+        {
+          ...product,
+          quantity,
+        },
+      ];
+    });
+
+    setSelectedProduct(null);
+
+    Alert.alert(
+      'Added to Cart',
+      `${quantity} x ${product.name} added successfully.`
+    );
+  };
+
+  const handleUpdateQuantity = (productId, newQuantity) => {
+    setCartItems((currentItems) =>
+      currentItems.map((item) =>
+        item.id === productId
+          ? {
+              ...item,
+              quantity: Math.max(
+                1,
+                Math.min(newQuantity, item.stock)
+              ),
+            }
+          : item
+      )
+    );
+  };
+
+  const handleRemoveItem = (productId) => {
+    setCartItems((currentItems) =>
+      currentItems.filter((item) => item.id !== productId)
+    );
   };
 
   const handleRegister = async () => {
@@ -271,14 +338,61 @@ export default function App() {
     }
   };
 
-  if (loggedInUser) {
-    return (
-      <CustomerHomeScreen
-        user={loggedInUser}
-        onLogout={handleLogout}
-      />
-    );
-  }
+ if (loggedInUser && selectedProduct) {
+  return (
+    <ProductDetailsScreen
+      product={selectedProduct}
+      onBack={() => setSelectedProduct(null)}
+      onAddToCart={handleAddToCart}
+    />
+  );
+}
+if (loggedInUser && isCheckoutOpen) {
+  return (
+    <CheckoutScreen
+      user={loggedInUser}
+      cartItems={cartItems}
+      onBack={() => {
+        setIsCheckoutOpen(false);
+        setIsCartOpen(true);
+      }}
+      onOrderPlaced={() => {
+        setCartItems([]);
+        setIsCheckoutOpen(false);
+        setIsCartOpen(false);
+      }}
+    />
+  );
+}
+if (loggedInUser && isCartOpen) {
+  return (
+    <CartScreen
+      cartItems={cartItems}
+      onBack={() => setIsCartOpen(false)}
+      onUpdateQuantity={handleUpdateQuantity}
+      onRemoveItem={handleRemoveItem}
+      onCheckout={() => {
+        setIsCartOpen(false);
+        setIsCheckoutOpen(true);
+      }}
+    />
+  );
+}
+
+if (loggedInUser) {
+  return (
+    <CustomerHomeScreen
+      user={loggedInUser}
+      onLogout={handleLogout}
+      onProductPress={setSelectedProduct}
+      onCartPress={() => setIsCartOpen(true)}
+      cartCount={cartItems.reduce(
+        (total, item) => total + item.quantity,
+        0
+      )}
+    />
+  );
+}
 
   return (
     <KeyboardAvoidingView
