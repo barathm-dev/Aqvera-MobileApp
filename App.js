@@ -17,12 +17,11 @@ import {
 import {
   createUserWithEmailAndPassword,
   deleteUser,
+  signInWithEmailAndPassword,
+  signOut,
 } from 'firebase/auth';
 
-import {
-  doc,
-  setDoc,
-} from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 
 import { auth, db } from './firebase';
 
@@ -40,21 +39,83 @@ export default function App() {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = () => {
-    if (!email.trim() || !password.trim()) {
+  const handleLogin = async () => {
+  if (!email.trim() || !password) {
+    Alert.alert('Missing Details', 'Please enter your email and password.');
+    return;
+  }
+
+  try {
+    setIsLoading(true);
+
+    // 1. Verify email and password with Firebase
+    const userCredential = await signInWithEmailAndPassword(
+      auth,
+      email.trim(),
+      password
+    );
+
+    const user = userCredential.user;
+
+    // 2. Get the user's profile from Firestore
+    const userRef = doc(db, 'users', user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await signOut(auth);
+      Alert.alert('Error', 'User profile not found.');
+      return;
+    }
+
+    const userData = userSnap.data();
+
+    // 3. Check whether the selected role matches the registered role
+    if (userData.role !== role) {
+      await signOut(auth);
       Alert.alert(
-        'Missing Details',
-        'Please enter email and password.'
+        'Role Mismatch',
+        `This account is registered as ${userData.role}. Please select the correct role.`
       );
       return;
     }
 
-    Alert.alert(
-      'Login Preview',
-      `Selected role: ${role}\nEmail: ${email}\n\nFirebase login will be added next.`
-    );
-  };
+    // 4. Check dealer approval status
+    if (userData.role === 'Dealer' && userData.status !== 'Approved') {
+      await signOut(auth);
+      Alert.alert(
+        'Approval Pending',
+        'Your dealer account is waiting for admin approval.'
+      );
+      return;
+    }
 
+    // 5. Successful login
+    Alert.alert(
+      'Login Successful',
+      `Welcome, ${userData.fullName}!`
+    );
+
+  } catch (error) {
+    console.log('Login Error:', error.code, error.message);
+
+    let message = 'Something went wrong. Please try again.';
+
+    if (error.code === 'auth/invalid-credential') {
+      message = 'Incorrect email or password.';
+    } else if (error.code === 'auth/invalid-email') {
+      message = 'Please enter a valid email address.';
+    } else if (error.code === 'auth/network-request-failed') {
+      message = 'Network error. Please check your internet connection.';
+    } else if (error.code === 'permission-denied') {
+      message = 'Unable to access your profile. Please contact support.';
+    }
+
+    Alert.alert('Login Failed', message);
+
+  } finally {
+    setIsLoading(false);
+  }
+};
   const handleRegister = async () => {
     // 1. Check required fields
     if (
