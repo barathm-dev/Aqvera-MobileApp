@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   View,
@@ -38,7 +39,9 @@ export default function CustomerHomeScreen({
   onLogout,
   onProductPress,
   onCartPress,
+  onOrdersPress,
   cartCount,
+  onProfilePress,
 }){
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -56,24 +59,38 @@ export default function CustomerHomeScreen({
   });
 
   const handleNavigation = (screen) => {
-        if (screen === 'Home') {
-            return;
-        }
+  if (screen === 'Home') {
+    return;
+  }
 
-        if (screen === 'Cart') {
-            if (onCartPress) {
-            onCartPress();
-            }
-            return;
-        }
+  if (screen === 'Cart') {
+    if (onCartPress) {
+      onCartPress();
+    }
+    return;
+  }
 
-        Alert.alert(
-            screen,
-            `${screen} screen will be developed next.`
-        );
-    };
+  if (screen === 'Orders') {
+    if (onOrdersPress) {
+      onOrdersPress();
+    }
+    return;
+  }
+
+    if (screen === 'Profile') {
+    if (onProfilePress) {
+        onProfilePress();
+    }
+    return;
+    }
+
+  Alert.alert(
+    screen,
+    `${screen} screen will be developed next.`
+  );
+};
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar barStyle="dark-content" backgroundColor="#F5FAFF" />
 
       <ScrollView
@@ -272,6 +289,6 @@ export default function CustomerHomeScreen({
           <Text style={styles.navLabel}>Logout</Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView> 
   );
 }

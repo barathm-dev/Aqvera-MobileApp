@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   View,
   Text,
@@ -53,7 +54,7 @@ export default function ProductDetailsScreen({
   const isOutOfStock = product.stock <= 0;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar
         backgroundColor="#FFFFFF"
         barStyle="dark-content"
@@ -160,6 +161,6 @@ export default function ProductDetailsScreen({
           </Pressable>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

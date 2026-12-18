@@ -1,11 +1,14 @@
 
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { styles } from './styles';
 import CustomerHomeScreen from './screens/CustomerHomeScreen';
 import ProductDetailsScreen from './screens/ProductDetailsScreen';
 import CartScreen from './screens/CartScreen';
 import CheckoutScreen from './screens/CheckoutScreen';
+import OrdersScreen from './screens/OrdersScreen';
+import ProfileScreen from './screens/ProfileScreen';
 
 import {
   Text,
@@ -48,6 +51,8 @@ export default function App() {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const handleLogin = async () => {
   if (!email.trim() || !password) {
@@ -364,6 +369,25 @@ if (loggedInUser && isCheckoutOpen) {
     />
   );
 }
+
+if (loggedInUser && isOrdersOpen) {
+  return (
+    <OrdersScreen
+      user={loggedInUser}
+      onBack={() => setIsOrdersOpen(false)}
+    />
+  );
+}
+
+if (loggedInUser && isProfileOpen) {
+  return (
+    <ProfileScreen
+      user={loggedInUser}
+      onBack={() => setIsProfileOpen(false)}
+      onLogout={handleLogout}
+    />
+  );
+}
 if (loggedInUser && isCartOpen) {
   return (
     <CartScreen
@@ -386,6 +410,8 @@ if (loggedInUser) {
       onLogout={handleLogout}
       onProductPress={setSelectedProduct}
       onCartPress={() => setIsCartOpen(true)}
+      onOrdersPress={() => setIsOrdersOpen(true)}
+      onProfilePress={() => setIsProfileOpen(true)}
       cartCount={cartItems.reduce(
         (total, item) => total + item.quantity,
         0
@@ -395,6 +421,7 @@ if (loggedInUser) {
 }
 
   return (
+    <SafeAreaProvider>
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -407,7 +434,7 @@ if (loggedInUser) {
         keyboardDismissMode="on-drag"
       >
         <View style={styles.logoContainer}>
-          <Text style={styles.logo}>CALIFNCO</Text>
+          <Text style={styles.logo}>AQVERA</Text>
           <Text style={styles.tagline}>
             Pure Water. Healthy Life.
           </Text>
@@ -592,5 +619,6 @@ if (loggedInUser) {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </SafeAreaProvider>
   );
 }

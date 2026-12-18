@@ -1,4 +1,6 @@
 
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import {
   View,
   Text,
@@ -43,7 +45,7 @@ export default function CartScreen({
 };
 
   return (
-    <View style={styles.container}>
+   <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable
@@ -205,6 +207,6 @@ export default function CartScreen({
           </View>
         </ScrollView>
       )}
-    </View>
+    </SafeAreaView>
   );
 }

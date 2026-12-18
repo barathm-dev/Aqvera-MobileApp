@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { db } from '../firebase';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   addDoc,
@@ -172,7 +173,7 @@ const handlePlaceOrder = async () => {
 
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.header}>
         <Pressable
           style={styles.backButton}
@@ -325,6 +326,6 @@ const handlePlaceOrder = async () => {
           Your order details will be confirmed before processing.
         </Text>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
