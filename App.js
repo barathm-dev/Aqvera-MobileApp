@@ -14,6 +14,18 @@ import {
   ScrollView,
 } from 'react-native';
 
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+} from 'firebase/auth';
+
+import {
+  doc,
+  setDoc,
+} from 'firebase/firestore';
+
+import { auth, db } from './firebase';
+
 export default function App() {
   const [role, setRole] = useState('Customer');
   const [email, setEmail] = useState('');
@@ -26,9 +38,14 @@ export default function App() {
   const [businessName, setBusinessName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const handleLogin = () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Missing Details', 'Please enter email and password.');
+      Alert.alert(
+        'Missing Details',
+        'Please enter email and password.'
+      );
       return;
     }
 
@@ -38,7 +55,8 @@ export default function App() {
     );
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
+    // 1. Check required fields
     if (
       !fullName.trim() ||
       !email.trim() ||
@@ -53,6 +71,7 @@ export default function App() {
       return;
     }
 
+    // 2. Check dealer business name
     if (role === 'Dealer' && !businessName.trim()) {
       Alert.alert(
         'Missing Details',
@@ -61,6 +80,7 @@ export default function App() {
       return;
     }
 
+    // 3. Check password match
     if (password !== confirmPassword) {
       Alert.alert(
         'Password Error',
@@ -69,10 +89,106 @@ export default function App() {
       return;
     }
 
-    Alert.alert(
-      'Registration Preview',
-      `Account Type: ${role}\nName: ${fullName}\nEmail: ${email}\n\nFirebase registration will be added next.`
-    );
+    // 4. Prevent repeated registration attempts
+    if (isLoading) {
+      return;
+    }
+
+    setIsLoading(true);
+
+    let createdUser = null;
+
+    try {
+      // 5. Create account in Firebase Authentication
+      const userCredential =
+        await createUserWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+        );
+
+      const user = userCredential.user;
+      createdUser = user;
+
+      // 6. Prepare the user profile
+      const userProfile = {
+        uid: user.uid,
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        role: role,
+        createdAt: new Date(),
+      };
+
+      // 7. Add dealer-specific information
+      if (role === 'Dealer') {
+        userProfile.businessName = businessName.trim();
+        userProfile.status = 'Pending';
+      }
+
+      // 8. Save profile in Cloud Firestore
+      await setDoc(
+        doc(db, 'users', user.uid),
+        userProfile
+      );
+
+      // 9. Show success message
+      Alert.alert(
+        'Registration Successful',
+        `Your ${role} account has been created successfully!`
+      );
+
+    } catch (error) {
+      // 10. Remove the newly created Auth account
+      // if saving the Firestore profile failed.
+      if (createdUser) {
+        try {
+          await deleteUser(createdUser);
+        } catch (cleanupError) {
+          console.log(
+            'Account cleanup error:',
+            cleanupError.message
+          );
+        }
+      }
+
+      // 11. Display understandable error messages
+      let errorMessage = 'Something went wrong. Please try again.';
+
+      switch (error.code) {
+        case 'auth/email-already-in-use':
+          errorMessage = 'This email is already registered.';
+          break;
+
+        case 'auth/invalid-email':
+          errorMessage = 'Please enter a valid email address.';
+          break;
+
+        case 'auth/weak-password':
+          errorMessage = 'Password should contain at least 6 characters.';
+          break;
+
+        case 'auth/network-request-failed':
+          errorMessage = 'Network error. Please check your internet connection.';
+          break;
+
+        case 'permission-denied':
+        case 'firestore/permission-denied':
+          errorMessage = 'Firestore permission denied. Please check your security rules.';
+          break;
+
+        default:
+          errorMessage = error.message;
+      }
+
+      Alert.alert('Registration Failed', errorMessage);
+
+      console.log('Registration error:', error.code, error.message);
+
+    } finally {
+      // 12. Allow registration button to be used again
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -240,11 +356,19 @@ export default function App() {
         )}
 
         <Pressable
-          style={styles.loginButton}
+          style={[
+            styles.loginButton,
+            isLoading && styles.disabledButton,
+          ]}
           onPress={isRegistering ? handleRegister : handleLogin}
+          disabled={isLoading}
         >
           <Text style={styles.loginButtonText}>
-            {isRegistering ? 'Create Account' : `Login as ${role}`}
+            {isLoading
+              ? 'Creating Account...'
+              : isRegistering
+                ? 'Create Account'
+                : `Login as ${role}`}
           </Text>
         </Pressable>
 
@@ -381,6 +505,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     marginTop: 12,
+  },
+  disabledButton: {
+    opacity: 0.6,
   },
   loginButtonText: {
     color: '#FFFFFF',
