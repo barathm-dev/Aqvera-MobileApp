@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { styles } from './styles';
+import CustomerHomeScreen from './screens/CustomerHomeScreen';
 
 import {
   Text,
@@ -38,6 +39,8 @@ export default function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [isLoading, setIsLoading] = useState(false);
+
+  const [loggedInUser, setLoggedInUser] = useState(null);
 
   const handleLogin = async () => {
   if (!email.trim() || !password) {
@@ -89,7 +92,12 @@ export default function App() {
       return;
     }
 
-    // 5. Successful login
+    // 5. Open the customer home screen after successful login
+    if (userData.role === 'Customer') {
+      setLoggedInUser(userData);
+      return;
+    }
+
     Alert.alert(
       'Login Successful',
       `Welcome, ${userData.fullName}!`
@@ -116,6 +124,17 @@ export default function App() {
     setIsLoading(false);
   }
 };
+
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setLoggedInUser(null);
+    } catch (error) {
+      Alert.alert('Logout Failed', error.message);
+    }
+  };
+
   const handleRegister = async () => {
     // 1. Check required fields
     if (
@@ -251,6 +270,15 @@ export default function App() {
       setIsLoading(false);
     }
   };
+
+  if (loggedInUser) {
+    return (
+      <CustomerHomeScreen
+        user={loggedInUser}
+        onLogout={handleLogout}
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView
