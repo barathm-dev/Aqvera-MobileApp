@@ -20,6 +20,12 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [businessName, setBusinessName] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
   const handleLogin = () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Missing Details', 'Please enter email and password.');
@@ -29,6 +35,43 @@ export default function App() {
     Alert.alert(
       'Login Preview',
       `Selected role: ${role}\nEmail: ${email}\n\nFirebase login will be added next.`
+    );
+  };
+
+  const handleRegister = () => {
+    if (
+      !fullName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !password.trim() ||
+      !confirmPassword.trim()
+    ) {
+      Alert.alert(
+        'Missing Details',
+        'Please fill in all required fields.'
+      );
+      return;
+    }
+
+    if (role === 'Dealer' && !businessName.trim()) {
+      Alert.alert(
+        'Missing Details',
+        'Please enter your business name.'
+      );
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert(
+        'Password Error',
+        'Passwords do not match.'
+      );
+      return;
+    }
+
+    Alert.alert(
+      'Registration Preview',
+      `Account Type: ${role}\nName: ${fullName}\nEmail: ${email}\n\nFirebase registration will be added next.`
     );
   };
 
@@ -52,9 +95,14 @@ export default function App() {
         </View>
 
         <View style={styles.headingContainer}>
-          <Text style={styles.title}>Welcome Back!</Text>
+          <Text style={styles.title}>
+            {isRegistering ? 'Create Account' : 'Welcome Back!'}
+          </Text>
+
           <Text style={styles.subtitle}>
-            Please select your account type to continue.
+            {isRegistering
+              ? 'Enter your details to create an account.'
+              : 'Please select your account type to continue.'}
           </Text>
         </View>
 
@@ -67,6 +115,7 @@ export default function App() {
             onPress={() => setRole('Customer')}
           >
             <Text style={styles.roleIcon}>👤</Text>
+
             <Text
               style={[
                 styles.roleText,
@@ -85,6 +134,7 @@ export default function App() {
             onPress={() => setRole('Dealer')}
           >
             <Text style={styles.roleIcon}>🏪</Text>
+
             <Text
               style={[
                 styles.roleText,
@@ -96,8 +146,51 @@ export default function App() {
           </Pressable>
         </View>
 
+        {isRegistering && (
+          <>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Full Name</Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your full name"
+                value={fullName}
+                onChangeText={setFullName}
+                autoCapitalize="words"
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Phone Number</Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your phone number"
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                maxLength={10}
+              />
+            </View>
+
+            {role === 'Dealer' && (
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Business Name</Text>
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your business name"
+                  value={businessName}
+                  onChangeText={setBusinessName}
+                />
+              </View>
+            )}
+          </>
+        )}
+
         <View style={styles.inputContainer}>
           <Text style={styles.label}>Email Address</Text>
+
           <TextInput
             style={styles.input}
             placeholder="Enter your email"
@@ -109,48 +202,65 @@ export default function App() {
           />
         </View>
 
-  <View style={styles.inputContainer}>
-    <Text style={styles.label}>Password</Text>
+        <View style={styles.inputContainer}>
+          <Text style={styles.label}>Password</Text>
 
-    <View style={styles.passwordContainer}>
-      <TextInput
-        style={styles.passwordInput}
-        placeholder="Enter your password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={!showPassword}
-      />
+          <View style={styles.passwordContainer}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Enter your password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+            />
 
-        <Pressable
-          onPress={() => setShowPassword(!showPassword)}
-          style={styles.eyeButton}
-        >
-          <Text style={styles.eyeText}>
-            {showPassword ? '🙈' : '👁️'}
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+            <Pressable
+              onPress={() => setShowPassword(!showPassword)}
+              style={styles.eyeButton}
+            >
+              <Text style={styles.eyeText}>
+                {showPassword ? '🙈' : '👁️'}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {isRegistering && (
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Confirm Password</Text>
+
+            <TextInput
+              style={styles.input}
+              placeholder="Re-enter your password"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              secureTextEntry
+            />
+          </View>
+        )}
 
         <Pressable
           style={styles.loginButton}
-          onPress={handleLogin}
+          onPress={isRegistering ? handleRegister : handleLogin}
         >
           <Text style={styles.loginButtonText}>
-            Login as {role}
+            {isRegistering ? 'Create Account' : `Login as ${role}`}
           </Text>
         </Pressable>
 
         <View style={styles.registerContainer}>
           <Text style={styles.registerText}>
-            Don't have an account?
+            {isRegistering
+              ? 'Already have an account?'
+              : "Don't have an account?"}
           </Text>
+
           <Pressable
-            onPress={() =>
-              Alert.alert('Registration', 'Registration screen coming next.')
-            }
+            onPress={() => setIsRegistering(!isRegistering)}
           >
-            <Text style={styles.registerLink}> Create Account</Text>
+            <Text style={styles.registerLink}>
+              {isRegistering ? ' Login' : ' Create Account'}
+            </Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -170,6 +280,7 @@ const styles = StyleSheet.create({
   },
   logoContainer: {
     alignItems: 'center',
+    marginTop: 30,
     marginBottom: 45,
   },
   logo: {
@@ -245,6 +356,25 @@ const styles = StyleSheet.create({
     padding: 15,
     fontSize: 15,
   },
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 10,
+  },
+  passwordInput: {
+    flex: 1,
+    padding: 15,
+    fontSize: 15,
+  },
+  eyeButton: {
+    paddingHorizontal: 15,
+  },
+  eyeText: {
+    fontSize: 20,
+  },
   loginButton: {
     backgroundColor: '#0877C9',
     padding: 16,
@@ -270,27 +400,5 @@ const styles = StyleSheet.create({
     color: '#0877C9',
     fontWeight: 'bold',
     fontSize: 14,
-  },
-  passwordContainer: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  backgroundColor: '#FFFFFF',
-  borderWidth: 1,
-  borderColor: '#CBD5E1',
-  borderRadius: 10,
-  },
-
-  passwordInput: {
-    flex: 1,
-    padding: 15,
-    fontSize: 15,
-  },
-
-  eyeButton: {
-    paddingHorizontal: 15,
-  },
-
-  eyeText: {
-    fontSize: 20,
   },
 });
