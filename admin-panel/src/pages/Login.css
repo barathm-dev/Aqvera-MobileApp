@@ -1,0 +1,143 @@
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #eaf5ff, #f5f9ff, #e5f1ff);
+  font-family: Arial, sans-serif;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  padding: 42px 36px;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(21, 59, 102, 0.12);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.logo-icon {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: #e5f2ff;
+  color: #0878c9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-logo h1 {
+  margin: 0;
+  color: #153b66;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.login-logo p {
+  margin-top: 7px;
+  color: #718096;
+  font-size: 13px;
+}
+
+.login-heading {
+  margin-bottom: 26px;
+}
+
+.login-heading h2 {
+  margin: 0 0 8px;
+  color: #153b66;
+  font-size: 24px;
+}
+
+.login-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card label {
+  margin-bottom: 9px;
+  color: #34445a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input-wrapper {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px;
+  margin-bottom: 23px;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  color: #8495a8;
+  transition: border-color 0.2s;
+}
+
+.input-wrapper:focus-within {
+  border-color: #0878c9;
+}
+
+.input-wrapper input {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #24364b;
+  font-size: 14px;
+}
+
+.input-wrapper input::placeholder {
+  color: #a0adba;
+}
+
+.password-toggle {
+  border: none;
+  background: transparent;
+  color: #8495a8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.login-button {
+  height: 50px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 9px;
+  background: #0878c9;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-button:hover {
+  background: #0563a8;
+}
+
+.login-footer {
+  margin: 28px 0 0;
+  text-align: center;
+  color: #8a99a9;
+  font-size: 12px;
+}
