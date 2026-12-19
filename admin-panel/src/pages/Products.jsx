@@ -26,6 +26,7 @@ const initialForm = {
   name: '',
   category: 'Purifiers',
   price: '',
+  dealerPrice: '',
   description: '',
   stock: '',
 };
@@ -38,6 +39,17 @@ const categories = [
   'Spares',
 ];
 
+const getDealerPrice = (product) => {
+  if (
+    product.dealerPrice !== null &&
+    product.dealerPrice !== undefined
+  ) {
+    return Number(product.dealerPrice);
+  }
+
+  return Math.round(Number(product.price || 0) * 0.6);
+};
+
 export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +61,6 @@ export default function Products() {
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
 
-  // Listen to the Firestore products collection
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, 'products'),
@@ -108,6 +119,7 @@ export default function Products() {
   const openAddModal = () => {
     setEditingProduct(null);
     setForm(initialForm);
+    setError('');
     setShowModal(true);
   };
 
@@ -118,10 +130,12 @@ export default function Products() {
       name: product.name || '',
       category: product.category || 'Purifiers',
       price: String(product.price ?? ''),
+      dealerPrice: String(getDealerPrice(product)),
       description: product.description || '',
       stock: String(product.stock ?? ''),
     });
 
+    setError('');
     setShowModal(true);
   };
 
@@ -131,6 +145,7 @@ export default function Products() {
     setShowModal(false);
     setEditingProduct(null);
     setForm(initialForm);
+    setError('');
   };
 
   const handleSave = async (event) => {
@@ -138,6 +153,10 @@ export default function Products() {
 
     const price = Number(form.price);
     const stock = Number(form.stock);
+    const dealerPrice =
+      form.dealerPrice === ''
+        ? null
+        : Number(form.dealerPrice);
 
     if (
       !form.name.trim() ||
@@ -148,9 +167,16 @@ export default function Products() {
       !Number.isFinite(stock) ||
       price < 0 ||
       stock < 0 ||
-      !Number.isInteger(stock)
+      !Number.isInteger(stock) ||
+      (
+        form.dealerPrice !== '' &&
+        (
+          !Number.isFinite(dealerPrice) ||
+          dealerPrice < 0
+        )
+      )
     ) {
-      setError('Enter valid product details, price and stock.');
+      setError('Enter valid product details, prices and stock.');
       return;
     }
 
@@ -161,6 +187,7 @@ export default function Products() {
       name: form.name.trim(),
       category: form.category,
       price,
+      dealerPrice,
       description: form.description.trim(),
       stock,
       updatedAt: serverTimestamp(),
@@ -297,7 +324,8 @@ export default function Products() {
                   <th>PRODUCT</th>
                   <th>ID</th>
                   <th>CATEGORY</th>
-                  <th>PRICE</th>
+                  <th>CUSTOMER PRICE</th>
+                  <th>DEALER PRICE</th>
                   <th>STOCK</th>
                   <th>STATUS</th>
                   <th>ACTIONS</th>
@@ -321,9 +349,15 @@ export default function Products() {
 
                       <td>{product.id}</td>
                       <td>{product.category}</td>
+
                       <td className="product-price-cell">
                         {formatPrice(product.price)}
                       </td>
+
+                      <td className="product-price-cell">
+                        {formatPrice(getDealerPrice(product))}
+                      </td>
+
                       <td>{product.stock ?? 0}</td>
 
                       <td>
@@ -418,7 +452,7 @@ export default function Products() {
 
               <div className="product-form-row">
                 <div>
-                  <label>Price (₹)</label>
+                  <label>Customer Price (₹)</label>
                   <input
                     type="number"
                     min="0"
@@ -427,26 +461,41 @@ export default function Products() {
                     onChange={(event) =>
                       setForm({ ...form, price: event.target.value })
                     }
-                    placeholder="Enter price"
+                    placeholder="Customer price"
                     required
                   />
                 </div>
 
                 <div>
-                  <label>Stock Quantity</label>
+                  <label>Dealer Price (₹)</label>
                   <input
                     type="number"
                     min="0"
-                    step="1"
-                    value={form.stock}
+                    step="0.01"
+                    value={form.dealerPrice}
                     onChange={(event) =>
-                      setForm({ ...form, stock: event.target.value })
+                      setForm({
+                        ...form,
+                        dealerPrice: event.target.value,
+                      })
                     }
-                    placeholder="Enter stock"
-                    required
+                    placeholder="Optional dealer price"
                   />
                 </div>
               </div>
+
+              <label>Stock Quantity</label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={form.stock}
+                onChange={(event) =>
+                  setForm({ ...form, stock: event.target.value })
+                }
+                placeholder="Enter stock"
+                required
+              />
 
               <label>Description</label>
               <textarea

@@ -9,6 +9,9 @@ import CartScreen from './screens/CartScreen';
 import CheckoutScreen from './screens/CheckoutScreen';
 import OrdersScreen from './screens/OrdersScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import DealerHomeScreen from './screens/Dealer/DealerHomeScreen';
+import DealerBulkOrderScreen from './screens/Dealer/DealerBulkOrderScreen';
+import DealerCartScreen from './screens/Dealer/DealerCartScreen';
 
 import {
   Text,
@@ -53,6 +56,63 @@ export default function App() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [dealerCartItems, setDealerCartItems] = useState([]);
+const [isDealerBulkOpen, setIsDealerBulkOpen] = useState(false);
+const [isDealerCartOpen, setIsDealerCartOpen] = useState(false);
+const [isDealerOrdersOpen, setIsDealerOrdersOpen] = useState(false);
+
+
+  const handleAddToDealerCart = (product, quantity) => {
+  setDealerCartItems((currentItems) => {
+    const existingItem = currentItems.find(
+      (item) => item.id === product.id
+    );
+
+    if (existingItem) {
+      return currentItems.map((item) =>
+        item.id === product.id
+          ? {
+              ...item,
+              quantity: Math.min(
+                item.quantity + quantity,
+                Number(item.stock || 0)
+              ),
+            }
+          : item
+      );
+    }
+
+    return [
+      ...currentItems,
+      {
+        ...product,
+        quantity,
+      },
+    ];
+  });
+};
+
+const handleUpdateDealerQuantity = (productId, newQuantity) => {
+  setDealerCartItems((currentItems) =>
+    currentItems.map((item) =>
+      item.id === productId
+        ? {
+            ...item,
+            quantity: Math.max(
+              1,
+              Math.min(newQuantity, Number(item.stock || 0))
+            ),
+          }
+        : item
+    )
+  );
+};
+
+const handleRemoveDealerItem = (productId) => {
+  setDealerCartItems((currentItems) =>
+    currentItems.filter((item) => item.id !== productId)
+  );
+};
 
   const handleLogin = async () => {
   if (!email.trim() || !password) {
@@ -95,18 +155,37 @@ export default function App() {
     }
 
     // 4. Check dealer approval status
-    if (userData.role === 'Dealer' && userData.status !== 'Approved') {
-      await signOut(auth);
-      Alert.alert(
-        'Approval Pending',
-        'Your dealer account is waiting for admin approval.'
-      );
-      return;
-    }
+      if (userData.role === 'Dealer') {
+        if (userData.status === 'Rejected') {
+          await signOut(auth);
+
+          Alert.alert(
+            'Application Rejected',
+            'Your dealer registration has been rejected. Please contact the administrator.'
+          );
+          return;
+        }
+
+        if (userData.status !== 'Approved') {
+          await signOut(auth);
+
+          Alert.alert(
+            'Approval Pending',
+            'Your dealer account is waiting for admin approval.'
+          );
+          return;
+        }
+      }
 
     // 5. Open the customer home screen after successful login
-    if (userData.role === 'Customer') {
-      setLoggedInUser(userData);
+   if (
+      userData.role === 'Customer' ||
+      userData.role === 'Dealer'
+    ) {
+      setLoggedInUser({
+        ...userData,
+        uid: user.uid,
+      });
       return;
     }
 
@@ -342,6 +421,61 @@ export default function App() {
       setIsLoading(false);
     }
   };
+
+// Dealer cart screen
+if (loggedInUser?.role === 'Dealer' && isDealerCartOpen) {
+  return (
+    <DealerCartScreen
+      user={loggedInUser}
+      cartItems={dealerCartItems}
+      onBack={() => setIsDealerCartOpen(false)}
+      onUpdateQuantity={handleUpdateDealerQuantity}
+      onRemoveItem={handleRemoveDealerItem}
+      onOrderPlaced={() => {
+        setDealerCartItems([]);
+        setIsDealerCartOpen(false);
+      }}
+    />
+  );
+}
+
+// Dealer product catalogue
+if (loggedInUser?.role === 'Dealer' && isDealerBulkOpen) {
+  return (
+    <DealerBulkOrderScreen
+      onBack={() => setIsDealerBulkOpen(false)}
+      onAddToCart={handleAddToDealerCart}
+      onCartPress={() => setIsDealerCartOpen(true)}
+      cartCount={dealerCartItems.reduce(
+        (total, item) => total + item.quantity,
+        0
+      )}
+    />
+  );
+}
+
+// Dealer order history
+if (loggedInUser?.role === 'Dealer' && isDealerOrdersOpen) {
+  return (
+    <OrdersScreen
+      user={loggedInUser}
+      onBack={() => setIsDealerOrdersOpen(false)}
+    />
+  );
+}
+
+// Dealer dashboard
+if (loggedInUser?.role === 'Dealer') {
+  return (
+    <DealerHomeScreen
+      user={loggedInUser}
+      onBulkOrderPress={() => setIsDealerBulkOpen(true)}
+      onOrdersPress={() => setIsDealerOrdersOpen(true)}
+      onLogout={handleLogout}
+    />
+  );
+}
+
 
  if (loggedInUser && selectedProduct) {
   return (

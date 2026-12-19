@@ -1,0 +1,217 @@
+
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F5F8FC',
+  },
+  header: {
+    height: 58,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EDF2',
+  },
+  backText: {
+    color: '#0879C9',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#1C2B3A',
+  },
+  content: {
+    padding: 17,
+    paddingBottom: 35,
+  },
+  pageTitle: {
+    fontSize: 23,
+    fontWeight: 'bold',
+    color: '#1C2B3A',
+  },
+  subtitle: {
+    color: '#718096',
+    fontSize: 13,
+    marginTop: 6,
+    marginBottom: 20,
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 25,
+    alignItems: 'center',
+    marginTop: 25,
+  },
+  emptyIcon: {
+    fontSize: 42,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#243447',
+    marginTop: 12,
+  },
+  emptyText: {
+    fontSize: 13,
+    color: '#718096',
+    textAlign: 'center',
+    marginTop: 7,
+  },
+  shopButton: {
+    backgroundColor: '#0879C9',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginTop: 18,
+  },
+  shopButtonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+  productCard: {
+    backgroundColor: '#FFFFFF',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 1,
+  },
+  productName: {
+    color: '#243447',
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  productPrice: {
+    color: '#0879C9',
+    fontSize: 13,
+    marginTop: 6,
+  },
+  quantityRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 14,
+  },
+  quantityControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  quantityButton: {
+    width: 34,
+    height: 34,
+    backgroundColor: '#EAF4FC',
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quantityButtonText: {
+    color: '#0879C9',
+    fontSize: 21,
+    fontWeight: 'bold',
+  },
+  quantityValue: {
+    width: 38,
+    textAlign: 'center',
+    color: '#243447',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  itemTotal: {
+    color: '#243447',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  removeText: {
+    color: '#D64545',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 13,
+    alignSelf: 'flex-end',
+  },
+  summaryCard: {
+    backgroundColor: '#EAF4FC',
+    borderRadius: 12,
+    padding: 17,
+    marginTop: 8,
+    marginBottom: 22,
+  },
+  summaryTitle: {
+    color: '#243447',
+    fontSize: 17,
+    fontWeight: 'bold',
+    marginBottom: 13,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 5,
+  },
+  summaryLabel: {
+    color: '#536779',
+    fontSize: 13,
+  },
+  summaryValue: {
+    color: '#243447',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#C9DCEB',
+    marginVertical: 12,
+  },
+  totalLabel: {
+    color: '#243447',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  totalAmount: {
+    color: '#0879C9',
+    fontSize: 19,
+    fontWeight: 'bold',
+  },
+  sectionTitle: {
+    color: '#1C2B3A',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#34495E',
+    marginBottom: 7,
+    marginTop: 12,
+  },
+  input: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D7E1EA',
+    borderRadius: 9,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: '#243447',
+  },
+  placeOrderButton: {
+    backgroundColor: '#0879C9',
+    paddingVertical: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 25,
+  },
+  placeOrderText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  disabledButton: {
+    opacity: 0.6,
+  },
+});

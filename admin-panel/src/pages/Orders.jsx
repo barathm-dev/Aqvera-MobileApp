@@ -55,6 +55,13 @@ function getStatusClass(status) {
   return (status || 'unknown').toLowerCase();
 }
 
+function isDealerOrder(order) {
+  return (
+    order.role === 'Dealer' ||
+    order.orderType === 'Dealer Bulk Order'
+  );
+}
+
 function getNextStatuses(status) {
   switch (status) {
     case 'Placed':
@@ -93,6 +100,7 @@ export default function Orders({ orders = [], loading = false }) {
         const matchesSearch =
           (order.id || '').toLowerCase().includes(search) ||
           (order.customerName || '').toLowerCase().includes(search) ||
+          (order.businessName || '').toLowerCase().includes(search) ||
           (order.phone || '').toLowerCase().includes(search);
 
         return matchesFilter && matchesSearch;
@@ -165,6 +173,8 @@ export default function Orders({ orders = [], loading = false }) {
     }
   }
 
+  const dealerOrderCount = orders.filter(isDealerOrder).length;
+
   return (
     <div className="orders-page">
 
@@ -172,7 +182,7 @@ export default function Orders({ orders = [], loading = false }) {
       <div className="orders-page-heading">
         <div>
           <h2>Orders Management</h2>
-          <p>View and manage customer orders.</p>
+          <p>View and manage customer and dealer orders.</p>
         </div>
 
         <div className="orders-total">
@@ -181,21 +191,20 @@ export default function Orders({ orders = [], loading = false }) {
         </div>
       </div>
 
-      {/* Search */}
+      {/* Order Summary */}
       <div className="orders-controls">
         <div className="orders-search">
           <Search size={19} />
 
           <input
             type="text"
-            placeholder="Search order ID, customer or phone..."
+            placeholder="Search order ID, customer, business or phone..."
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
         </div>
       </div>
 
-      {/* Filters */}
       <div className="orders-filter-list">
         {statusOptions.map((status) => (
           <button
@@ -222,6 +231,7 @@ export default function Orders({ orders = [], loading = false }) {
             <h3>All Orders</h3>
             <p>
               Showing {filteredOrders.length} of {orders.length} orders
+              {' '}({dealerOrderCount} dealer orders)
             </p>
           </div>
         </div>
@@ -243,7 +253,8 @@ export default function Orders({ orders = [], loading = false }) {
               <thead>
                 <tr>
                   <th>ORDER ID</th>
-                  <th>CUSTOMER</th>
+                  <th>ORDER TYPE</th>
+                  <th>CUSTOMER / DEALER</th>
                   <th>DATE</th>
                   <th>AMOUNT</th>
                   <th>PAYMENT</th>
@@ -253,68 +264,84 @@ export default function Orders({ orders = [], loading = false }) {
               </thead>
 
               <tbody>
-                {filteredOrders.map((order) => (
-                  <tr key={order.id}>
+                {filteredOrders.map((order) => {
+                  const dealer = isDealerOrder(order);
 
-                    <td>
-                      <span className="management-order-id">
-                        #{order.id.slice(0, 8)}
-                      </span>
-                    </td>
+                  return (
+                    <tr key={order.id}>
 
-                    <td>
-                      <div className="management-customer">
-                        <div className="management-customer-avatar">
-                          {(order.customerName || 'C')
-                            .charAt(0)
-                            .toUpperCase()}
+                      <td>
+                        <span className="management-order-id">
+                          #{order.id.slice(0, 8)}
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className="management-payment">
+                          {dealer ? 'Dealer' : 'Customer'}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="management-customer">
+                          <div className="management-customer-avatar">
+                            {(dealer
+                              ? order.businessName || order.customerName
+                              : order.customerName || 'C'
+                            )
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+
+                          <div>
+                            <strong>
+                              {dealer
+                                ? order.businessName || order.customerName || 'Dealer'
+                                : order.customerName || 'Customer'}
+                            </strong>
+
+                            <small>
+                              {order.phone || 'No phone'}
+                            </small>
+                          </div>
                         </div>
+                      </td>
 
-                        <div>
-                          <strong>
-                            {order.customerName || 'Customer'}
-                          </strong>
-                          <small>
-                            {order.phone || 'No phone'}
-                          </small>
-                        </div>
-                      </div>
-                    </td>
+                      <td>{formatDate(order.createdAt)}</td>
 
-                    <td>{formatDate(order.createdAt)}</td>
+                      <td className="management-amount">
+                        {formatAmount(order.totalAmount)}
+                      </td>
 
-                    <td className="management-amount">
-                      {formatAmount(order.totalAmount)}
-                    </td>
+                      <td>
+                        <span className="management-payment">
+                          {order.paymentStatus || 'Pending'}
+                        </span>
+                      </td>
 
-                    <td>
-                      <span className="management-payment">
-                        {order.paymentStatus || 'Pending'}
-                      </span>
-                    </td>
+                      <td>
+                        <span
+                          className={`management-status ${getStatusClass(
+                            order.orderStatus
+                          )}`}
+                        >
+                          {order.orderStatus || 'Unknown'}
+                        </span>
+                      </td>
 
-                    <td>
-                      <span
-                        className={`management-status ${getStatusClass(
-                          order.orderStatus
-                        )}`}
-                      >
-                        {order.orderStatus || 'Unknown'}
-                      </span>
-                    </td>
+                      <td>
+                        <button
+                          className="view-order-button"
+                          onClick={() => openOrder(order)}
+                        >
+                          <Eye size={17} />
+                          View
+                        </button>
+                      </td>
 
-                    <td>
-                      <button
-                        className="view-order-button"
-                        onClick={() => openOrder(order)}
-                      >
-                        <Eye size={17} />
-                        View
-                      </button>
-                    </td>
-
-                  </tr>
-                ))}
+                    </tr>
+                  );
+                })}
               </tbody>
 
             </table>
@@ -374,12 +401,21 @@ export default function Orders({ orders = [], loading = false }) {
 
               </div>
 
-              {/* Customer */}
+              {/* Customer / Dealer Information */}
               <section className="order-detail-section">
                 <h3>
                   <User size={18} />
-                  Customer Information
+                  {isDealerOrder(selectedOrder)
+                    ? 'Dealer Information'
+                    : 'Customer Information'}
                 </h3>
+
+                {isDealerOrder(selectedOrder) && (
+                  <p>
+                    <strong>Business Name:</strong>{' '}
+                    {selectedOrder.businessName || 'N/A'}
+                  </p>
+                )}
 
                 <p>
                   <strong>Name:</strong>{' '}
@@ -389,6 +425,13 @@ export default function Orders({ orders = [], loading = false }) {
                 <p>
                   <strong>Phone:</strong>{' '}
                   {selectedOrder.phone || 'N/A'}
+                </p>
+
+                <p>
+                  <strong>Order Type:</strong>{' '}
+                  {isDealerOrder(selectedOrder)
+                    ? 'Dealer Bulk Order'
+                    : 'Customer Order'}
                 </p>
               </section>
 
@@ -498,7 +541,7 @@ export default function Orders({ orders = [], loading = false }) {
                 <div className="order-status-title">
                   <h3>Update Order Status</h3>
                   <p>
-                    Manage the progress of this customer order.
+                    Manage the progress of this order.
                   </p>
                 </div>
 
