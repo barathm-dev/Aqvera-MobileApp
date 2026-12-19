@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -11,8 +12,10 @@ import {
   StatusBar,
 } from 'react-native';
 
+import { collection, onSnapshot } from 'firebase/firestore';
+
+import { db } from '../firebase';
 import { homeStyles as styles } from './CustomerHomeStyles';
-import { products } from '../data/products';
 
 const categories = [
   { name: 'Purifiers', icon: '💧' },
@@ -42,53 +45,103 @@ export default function CustomerHomeScreen({
   onOrdersPress,
   cartCount,
   onProfilePress,
-}){
+}) {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
+  // Products received from Firestore
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Listen for product changes in Firestore
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      collection(db, 'products'),
+
+      (snapshot) => {
+        const categoryOrder = [
+          'Purifiers',
+          'Dispensers',
+          'Pumps',
+          'Filters',
+          'Spares',
+        ];
+
+        const fetchedProducts = snapshot.docs
+          .map((document) => ({
+            ...document.data(),
+            id: document.id,
+          }))
+          .filter((product) => product.isActive !== false)
+          .sort((a, b) => {
+            const categoryDifference =
+              categoryOrder.indexOf(a.category) -
+              categoryOrder.indexOf(b.category);
+
+            return categoryDifference !== 0
+              ? categoryDifference
+              : a.id.localeCompare(b.id);
+          });
+
+        setProducts(fetchedProducts);
+        setLoading(false);
+        setError('');
+      },
+
+      (firebaseError) => {
+        console.log('Product loading error:', firebaseError);
+        setError('Unable to load products. Please try again.');
+        setLoading(false);
+      }
+    );
+
+    return unsubscribe;
+  }, []);
+
+
   const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(searchText.toLowerCase());
+  const matchesSearch = product.name
+    .toLowerCase()
+    .includes(searchText.toLowerCase());
 
-    const matchesCategory =
-      selectedCategory === 'All' ||
-      product.category === selectedCategory;
+  const matchesCategory =
+    selectedCategory === 'All' ||
+    product.category === selectedCategory;
 
-    return matchesSearch && matchesCategory;
-  });
+  return matchesSearch && matchesCategory;
+});
+
+console.log('Total Products:', products.length);
+console.log('Filtered Products:', filteredProducts.length);
+
 
   const handleNavigation = (screen) => {
-  if (screen === 'Home') {
-    return;
-  }
-
-  if (screen === 'Cart') {
-    if (onCartPress) {
-      onCartPress();
+    if (screen === 'Home') {
+      return;
     }
-    return;
-  }
 
-  if (screen === 'Orders') {
-    if (onOrdersPress) {
-      onOrdersPress();
+    if (screen === 'Cart') {
+      if (onCartPress) onCartPress();
+      return;
     }
-    return;
-  }
+
+    if (screen === 'Orders') {
+      if (onOrdersPress) onOrdersPress();
+      return;
+    }
 
     if (screen === 'Profile') {
-    if (onProfilePress) {
-        onProfilePress();
-    }
-    return;
+      if (onProfilePress) onProfilePress();
+      return;
     }
 
-  Alert.alert(
-    screen,
-    `${screen} screen will be developed next.`
-  );
-};
+    Alert.alert(
+      screen,
+      `${screen} screen will be developed next.`
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar barStyle="dark-content" backgroundColor="#F5FAFF" />
@@ -105,7 +158,9 @@ export default function CustomerHomeScreen({
             style={styles.headerButton}
             onPress={() => handleNavigation('Cart')}
           >
-            <Text style={styles.navIcon}> 🛒 {cartCount > 0 ? cartCount : ''}</Text>
+            <Text style={styles.navIcon}>
+              🛒 {cartCount > 0 ? cartCount : ''}
+            </Text>
           </Pressable>
         </View>
 
@@ -156,9 +211,7 @@ export default function CustomerHomeScreen({
             <Pressable
               key={category.name}
               style={styles.categoryItem}
-              onPress={() =>
-                setSelectedCategory(category.name)
-              }
+              onPress={() => setSelectedCategory(category.name)}
             >
               <View style={styles.categoryIconContainer}>
                 <Text style={styles.categoryIcon}>
@@ -214,12 +267,20 @@ export default function CustomerHomeScreen({
           showsHorizontalScrollIndicator={false}
           style={styles.productScroll}
         >
-          {filteredProducts.length > 0 ? (
+          {loading ? (
+            <Text style={styles.emptyText}>
+              Loading products...
+            </Text>
+          ) : error ? (
+            <Text style={styles.emptyText}>
+              {error}
+            </Text>
+          ) : filteredProducts.length > 0 ? (
             filteredProducts.map((product) => (
               <Pressable
                 key={product.id}
                 style={styles.productCard}
-               onPress={() => onProductPress(product)}
+                onPress={() => onProductPress(product)}
               >
                 <View style={styles.productImage}>
                   <Text style={styles.productEmoji}>
@@ -289,6 +350,6 @@ export default function CustomerHomeScreen({
           <Text style={styles.navLabel}>Logout</Text>
         </Pressable>
       </View>
-    </SafeAreaView> 
+    </SafeAreaView>
   );
 }

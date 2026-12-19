@@ -12,7 +12,9 @@ import {
   ArrowUpRight,
   Search,
   Bell,
+  Package,
 } from 'lucide-react';
+
 
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -21,6 +23,7 @@ import './Dashboard.css';
 import Orders from './Orders';
 import Customers from './Customer';
 import Dealers from './Dealers';
+import Products from './Products';
 
 export default function Dashboard({ admin, onLogout }) {
   const [orders, setOrders] = useState([]);
@@ -249,6 +252,16 @@ const unsubscribeUsers = onSnapshot(
                 <span>Dealers</span>
              </button>
 
+             <button
+                className={`nav-item ${
+                  activePage === 'products' ? 'active' : ''
+                }`}
+                onClick={() => setActivePage('products')}
+              >
+                <Package size={19} />
+                <span>Products</span>
+              </button>
+
         </nav>
 
         {/* ADMIN PROFILE AND LOGOUT */}
@@ -280,8 +293,10 @@ const unsubscribeUsers = onSnapshot(
 
           <div className="topbar-title">
             <h1>
-             {activePage === 'orders'
+              {activePage === 'orders'
                 ? 'Orders'
+                : activePage === 'products'
+                ? 'Products'
                 : activePage === 'customers'
                 ? 'Customers'
                 : activePage === 'dealers'
@@ -289,15 +304,17 @@ const unsubscribeUsers = onSnapshot(
                 : 'Dashboard'}
             </h1>
 
-           <p>
-                {activePage === 'orders'
-                    ? 'View and manage customer orders.'
-                    : activePage === 'customers'
-                    ? 'View and manage your registered customers.'
-                    : activePage === 'dealers'
-                    ? 'View and manage dealer registrations.'
-                    : 'Overview of your AQVERA store.'}
-                </p>
+            <p>
+              {activePage === 'orders'
+                ? 'View and manage customer orders.'
+                : activePage === 'products'
+                ? 'Add, edit and manage your product catalogue.'
+                : activePage === 'customers'
+                ? 'View and manage your registered customers.'
+                : activePage === 'dealers'
+                ? 'View and manage dealer registrations.'
+                : 'Overview of your AQVERA store.'}
+            </p>
           </div>
 
           <div className="topbar-actions">
@@ -331,20 +348,25 @@ const unsubscribeUsers = onSnapshot(
 
         {activePage === 'orders' ? (
 
-            <Orders orders={orders} loading={loading} />
+              <Orders orders={orders} loading={loading} />
+
+            ) : activePage === 'products' ? (
+
+              <Products />
 
             ) : activePage === 'customers' ? (
 
-            <Customers
+              <Customers
                 customers={customers}
                 orders={orders}
                 loading={loading}
-            />
+              />
 
             ) : activePage === 'dealers' ? (
-            <Dealers />
-            ) : (
 
+              <Dealers />
+
+            ) : (
           /* DASHBOARD PAGE */
           <div className="admin-content">
 
