@@ -19,6 +19,7 @@ import { db } from '../firebase';
 
 import './Dashboard.css';
 import Orders from './Orders';
+import Customers from './Customer';
 
 export default function Dashboard({ admin, onLogout }) {
   const [orders, setOrders] = useState([]);
@@ -59,27 +60,35 @@ export default function Dashboard({ admin, onLogout }) {
       }
     );
 
-    const unsubscribeUsers = onSnapshot(
-      collection(db, 'users'),
-      (snapshot) => {
-        const data = snapshot.docs
-          .map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }))
-          .filter((user) => user.role === 'Customer');
+    
+const unsubscribeUsers = onSnapshot(
+  collection(db, 'users'),
+  (snapshot) => {
+    const allUsers = snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
 
-        setCustomers(data);
-        usersLoaded = true;
-        checkLoading();
-      },
-      (error) => {
-        console.error('Customers Fetch Error:', error);
-        setError('Unable to load customer information.');
-        usersLoaded = true;
-        checkLoading();
-      }
+    console.log('ALL FIRESTORE USERS:', allUsers);
+
+    const customerUsers = allUsers.filter(
+      (user) => user.role === 'Customer'
     );
+
+    console.log('FILTERED CUSTOMERS:', customerUsers);
+
+    setCustomers(customerUsers);
+    usersLoaded = true;
+    checkLoading();
+  },
+  (error) => {
+    console.error('Customers Fetch Error:', error);
+    setError('Unable to load customer information.');
+    usersLoaded = true;
+    checkLoading();
+  }
+);
+
 
     return () => {
       unsubscribeOrders();
@@ -219,10 +228,15 @@ export default function Dashboard({ admin, onLogout }) {
             <span>Orders</span>
           </button>
 
-          <button className="nav-item" disabled>
+          <button
+            className={`nav-item ${
+                activePage === 'customers' ? 'active' : ''
+            }`}
+            onClick={() => setActivePage('customers')}
+            >
             <Users size={19} />
             <span>Customers</span>
-          </button>
+            </button>
 
         </nav>
 
@@ -255,14 +269,20 @@ export default function Dashboard({ admin, onLogout }) {
 
           <div className="topbar-title">
             <h1>
-              {activePage === 'dashboard' ? 'Dashboard' : 'Orders'}
+              {activePage === 'dashboard'
+                    ? 'Dashboard'
+                    : activePage === 'orders'
+                    ? 'Orders'
+                    : 'Customers'}
             </h1>
 
-            <p>
-              {activePage === 'dashboard'
-                ? "Welcome back! Here's what's happening with your store."
-                : 'Manage and track all customer orders.'}
-            </p>
+           <p>
+                {activePage === 'dashboard'
+                    ? "Welcome back! Here's what's happening with your store."
+                    : activePage === 'orders'
+                    ? 'Manage and track all customer orders.'
+                    : 'View and manage your registered customers.'}
+                </p>
           </div>
 
           <div className="topbar-actions">
@@ -296,9 +316,17 @@ export default function Dashboard({ admin, onLogout }) {
 
         {activePage === 'orders' ? (
 
-          <Orders orders={orders} loading={loading} />
+            <Orders orders={orders} loading={loading} />
 
-        ) : (
+            ) : activePage === 'customers' ? (
+
+            <Customers
+                customers={customers}
+                orders={orders}
+                loading={loading}
+            />
+
+            ) : (
 
           /* DASHBOARD PAGE */
           <div className="admin-content">

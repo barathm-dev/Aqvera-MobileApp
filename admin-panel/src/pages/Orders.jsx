@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from 'react';
+
 import {
   Search,
   Eye,
@@ -9,7 +10,18 @@ import {
   MapPin,
   CalendarDays,
   IndianRupee,
+  Save,
+  Loader,
 } from 'lucide-react';
+
+import {
+  doc,
+  updateDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+
+import { db } from '../firebase';
+
 import './Orders.css';
 
 const statusOptions = [
@@ -43,10 +55,31 @@ function getStatusClass(status) {
   return (status || 'unknown').toLowerCase();
 }
 
+function getNextStatuses(status) {
+  switch (status) {
+    case 'Placed':
+      return ['Processing', 'Cancelled'];
+
+    case 'Processing':
+      return ['Shipped', 'Cancelled'];
+
+    case 'Shipped':
+      return ['Delivered'];
+
+    default:
+      return [];
+  }
+}
+
 export default function Orders({ orders = [], loading = false }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const [newStatus, setNewStatus] = useState('');
+  const [updating, setUpdating] = useState(false);
+  const [updateMessage, setUpdateMessage] = useState('');
+  const [updateError, setUpdateError] = useState(false);
 
   const filteredOrders = useMemo(() => {
     return orders
@@ -77,8 +110,65 @@ export default function Orders({ orders = [], loading = false }) {
       });
   }, [orders, activeFilter, searchTerm]);
 
+  function openOrder(order) {
+    setSelectedOrder(order);
+    setNewStatus('');
+    setUpdateMessage('');
+    setUpdateError(false);
+  }
+
+  async function handleStatusUpdate() {
+    if (!selectedOrder || !newStatus || updating) return;
+
+    const allowedStatuses = getNextStatuses(
+      selectedOrder.orderStatus
+    );
+
+    if (!allowedStatuses.includes(newStatus)) {
+      setUpdateMessage('Invalid status change.');
+      setUpdateError(true);
+      return;
+    }
+
+    try {
+      setUpdating(true);
+      setUpdateMessage('');
+      setUpdateError(false);
+
+      await updateDoc(
+        doc(db, 'orders', selectedOrder.id),
+        {
+          orderStatus: newStatus,
+          statusUpdatedAt: serverTimestamp(),
+        }
+      );
+
+      setSelectedOrder((previousOrder) => ({
+        ...previousOrder,
+        orderStatus: newStatus,
+      }));
+
+      setNewStatus('');
+      setUpdateMessage('Order status updated successfully!');
+
+    } catch (error) {
+      console.error('Order status update error:', error);
+
+      setUpdateMessage(
+        'Unable to update status. Please check your admin access and try again.'
+      );
+
+      setUpdateError(true);
+
+    } finally {
+      setUpdating(false);
+    }
+  }
+
   return (
     <div className="orders-page">
+
+      {/* Page Heading */}
       <div className="orders-page-heading">
         <div>
           <h2>Orders Management</h2>
@@ -91,9 +181,11 @@ export default function Orders({ orders = [], loading = false }) {
         </div>
       </div>
 
+      {/* Search */}
       <div className="orders-controls">
         <div className="orders-search">
           <Search size={19} />
+
           <input
             type="text"
             placeholder="Search order ID, customer or phone..."
@@ -103,6 +195,7 @@ export default function Orders({ orders = [], loading = false }) {
         </div>
       </div>
 
+      {/* Filters */}
       <div className="orders-filter-list">
         {statusOptions.map((status) => (
           <button
@@ -113,6 +206,7 @@ export default function Orders({ orders = [], loading = false }) {
             onClick={() => setActiveFilter(status)}
           >
             {status}
+
             {status === 'All' && (
               <span>{orders.length}</span>
             )}
@@ -120,7 +214,9 @@ export default function Orders({ orders = [], loading = false }) {
         ))}
       </div>
 
+      {/* Orders Table */}
       <div className="orders-list-card">
+
         <div className="orders-list-heading">
           <div>
             <h3>All Orders</h3>
@@ -143,6 +239,7 @@ export default function Orders({ orders = [], loading = false }) {
         ) : (
           <div className="orders-table-wrapper">
             <table className="management-orders-table">
+
               <thead>
                 <tr>
                   <th>ORDER ID</th>
@@ -158,6 +255,7 @@ export default function Orders({ orders = [], loading = false }) {
               <tbody>
                 {filteredOrders.map((order) => (
                   <tr key={order.id}>
+
                     <td>
                       <span className="management-order-id">
                         #{order.id.slice(0, 8)}
@@ -171,11 +269,14 @@ export default function Orders({ orders = [], loading = false }) {
                             .charAt(0)
                             .toUpperCase()}
                         </div>
+
                         <div>
                           <strong>
                             {order.customerName || 'Customer'}
                           </strong>
-                          <small>{order.phone || 'No phone'}</small>
+                          <small>
+                            {order.phone || 'No phone'}
+                          </small>
                         </div>
                       </div>
                     </td>
@@ -205,21 +306,23 @@ export default function Orders({ orders = [], loading = false }) {
                     <td>
                       <button
                         className="view-order-button"
-                        onClick={() => setSelectedOrder(order)}
-                        title="View order details"
+                        onClick={() => openOrder(order)}
                       >
                         <Eye size={17} />
                         View
                       </button>
                     </td>
+
                   </tr>
                 ))}
               </tbody>
+
             </table>
           </div>
         )}
       </div>
 
+      {/* Order Details Modal */}
       {selectedOrder && (
         <div
           className="order-modal-overlay"
@@ -229,6 +332,7 @@ export default function Orders({ orders = [], loading = false }) {
             className="order-details-modal"
             onClick={(event) => event.stopPropagation()}
           >
+
             <div className="order-modal-header">
               <div>
                 <h2>Order Details</h2>
@@ -244,7 +348,10 @@ export default function Orders({ orders = [], loading = false }) {
             </div>
 
             <div className="order-modal-body">
+
+              {/* Order Summary */}
               <div className="order-detail-grid">
+
                 <div className="order-detail-box">
                   <CalendarDays size={19} />
                   <div>
@@ -264,8 +371,10 @@ export default function Orders({ orders = [], loading = false }) {
                     </strong>
                   </div>
                 </div>
+
               </div>
 
+              {/* Customer */}
               <section className="order-detail-section">
                 <h3>
                   <User size={18} />
@@ -276,12 +385,14 @@ export default function Orders({ orders = [], loading = false }) {
                   <strong>Name:</strong>{' '}
                   {selectedOrder.customerName || 'N/A'}
                 </p>
+
                 <p>
                   <strong>Phone:</strong>{' '}
                   {selectedOrder.phone || 'N/A'}
                 </p>
               </section>
 
+              {/* Address */}
               <section className="order-detail-section">
                 <h3>
                   <MapPin size={18} />
@@ -291,6 +402,7 @@ export default function Orders({ orders = [], loading = false }) {
                 <p>
                   {selectedOrder.deliveryAddress?.address || 'N/A'}
                 </p>
+
                 <p>
                   {[
                     selectedOrder.deliveryAddress?.city,
@@ -300,11 +412,13 @@ export default function Orders({ orders = [], loading = false }) {
                     .filter(Boolean)
                     .join(', ')}
                 </p>
+
                 <p>
                   {selectedOrder.deliveryAddress?.country || 'India'}
                 </p>
               </section>
 
+              {/* Products */}
               <section className="order-detail-section">
                 <h3>
                   <Package size={18} />
@@ -318,7 +432,9 @@ export default function Orders({ orders = [], loading = false }) {
                       key={`${item.productId || item.productName}-${index}`}
                     >
                       <div>
-                        <strong>{item.productName || 'Product'}</strong>
+                        <strong>
+                          {item.productName || 'Product'}
+                        </strong>
                         <small>
                           Quantity: {item.quantity || 1}
                         </small>
@@ -328,7 +444,7 @@ export default function Orders({ orders = [], loading = false }) {
                         {formatAmount(
                           item.itemTotal ??
                           Number(item.price || 0) *
-                            Number(item.quantity || 1)
+                          Number(item.quantity || 1)
                         )}
                       </strong>
                     </div>
@@ -336,7 +452,9 @@ export default function Orders({ orders = [], loading = false }) {
                 </div>
               </section>
 
+              {/* Payment Summary */}
               <section className="order-detail-section order-summary">
+
                 <p>
                   <span>Subtotal</span>
                   <strong>
@@ -371,22 +489,105 @@ export default function Orders({ orders = [], loading = false }) {
                     {selectedOrder.paymentStatus || 'Pending'}
                   </strong>
                 </p>
+
               </section>
 
-              <div className="order-current-status">
-                <span>Current Order Status</span>
-                <strong
-                  className={`management-status ${getStatusClass(
-                    selectedOrder.orderStatus
-                  )}`}
-                >
-                  {selectedOrder.orderStatus || 'Unknown'}
-                </strong>
-              </div>
+              {/* Order Status Management */}
+              <section className="order-status-layout">
+
+                <div className="order-status-title">
+                  <h3>Update Order Status</h3>
+                  <p>
+                    Manage the progress of this customer order.
+                  </p>
+                </div>
+
+                <div className="order-status-current">
+                  <span>CURRENT ORDER STATUS</span>
+
+                  <strong
+                    className={`management-status ${getStatusClass(
+                      selectedOrder.orderStatus
+                    )}`}
+                  >
+                    {selectedOrder.orderStatus || 'Unknown'}
+                  </strong>
+                </div>
+
+                {getNextStatuses(selectedOrder.orderStatus).length > 0 ? (
+                  <div className="order-status-selection">
+
+                    <label htmlFor="order-status-select">
+                      SELECT NEXT STATUS
+                    </label>
+
+                    <select
+                      id="order-status-select"
+                      value={newStatus}
+                      onChange={(event) => {
+                        setNewStatus(event.target.value);
+                        setUpdateMessage('');
+                      }}
+                      disabled={updating}
+                    >
+                      <option value="">
+                        Choose next status
+                      </option>
+
+                      {getNextStatuses(selectedOrder.orderStatus).map(
+                        (status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        )
+                      )}
+                    </select>
+
+                    <button
+                      className="order-status-save"
+                      onClick={handleStatusUpdate}
+                      disabled={!newStatus || updating}
+                    >
+                      {updating ? (
+                        <>
+                          <Loader
+                            size={17}
+                            className="status-loader"
+                          />
+                          Updating...
+                        </>
+                      ) : (
+                        <>
+                          <Save size={17} />
+                          Update Order Status
+                        </>
+                      )}
+                    </button>
+
+                  </div>
+                ) : (
+                  <p className="status-final-message">
+                    This order has reached its final status.
+                  </p>
+                )}
+
+                {updateMessage && (
+                  <div
+                    className={`order-status-feedback ${
+                      updateError ? 'error' : 'success'
+                    }`}
+                  >
+                    {updateMessage}
+                  </div>
+                )}
+
+              </section>
+
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 }

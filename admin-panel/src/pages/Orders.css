@@ -1,4 +1,6 @@
 
+/* Main Orders Page */
+
 .orders-page {
   width: 100%;
   padding: 5px 35px 30px 45px;
@@ -38,6 +40,8 @@
   font-weight: 600;
 }
 
+/* Search */
+
 .orders-controls {
   margin-bottom: 18px;
 }
@@ -53,6 +57,7 @@
   border-radius: 9px;
   background: white;
   color: #8492a2;
+  box-sizing: border-box;
 }
 
 .orders-search input {
@@ -63,6 +68,8 @@
   font-size: 13px;
   color: #26394d;
 }
+
+/* Filters */
 
 .orders-filter-list {
   display: flex;
@@ -94,6 +101,8 @@
 .orders-filter-button span {
   font-size: 11px;
 }
+
+/* Orders Table */
 
 .orders-list-card {
   background: white;
@@ -202,6 +211,8 @@
   font-weight: 600;
 }
 
+/* Status Badges */
+
 .management-status {
   display: inline-flex;
   align-items: center;
@@ -241,6 +252,8 @@
   color: #687887;
 }
 
+/* View Button */
+
 .view-order-button {
   display: flex;
   align-items: center;
@@ -258,6 +271,8 @@
 .view-order-button:hover {
   background: #edf5fc;
 }
+
+/* Loading and Empty Messages */
 
 .orders-message {
   min-height: 220px;
@@ -283,6 +298,8 @@
 .orders-message p {
   font-size: 12px;
 }
+
+/* Modal */
 
 .order-modal-overlay {
   position: fixed;
@@ -342,6 +359,8 @@
   padding: 22px 24px;
 }
 
+/* Order Information */
+
 .order-detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -400,6 +419,8 @@
   color: #354b60;
 }
 
+/* Ordered Products */
+
 .order-products-list {
   display: flex;
   flex-direction: column;
@@ -430,6 +451,8 @@
   font-size: 11px;
 }
 
+/* Payment Summary */
+
 .order-summary p {
   display: flex;
   justify-content: space-between;
@@ -442,20 +465,160 @@
   font-size: 14px;
 }
 
-.order-current-status {
+/* New Order Status Design */
+
+.order-status-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 10px;
+  padding: 26px;
+  background: #f8fafc;
+  border: 1px solid #e4eaf0;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.order-status-title h3 {
+  margin: 0 0 9px;
+  color: #263f56;
+  font-size: 17px;
+}
+
+.order-status-title p {
+  margin: 0;
+  color: #8995a3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.order-status-current {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e7edf3;
+  border-radius: 9px;
+}
+
+.order-status-current > span {
+  color: #8492a2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.order-status-selection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
+  width: 100%;
+}
+
+.order-status-selection label {
+  display: block;
+  color: #536779;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.order-status-selection select {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 8px;
+  background: white;
+  color: #30485e;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+  cursor: pointer;
+}
+
+.order-status-selection select:focus {
+  border-color: #356b96;
+  box-shadow: 0 0 0 3px rgba(53, 107, 150, 0.1);
+}
+
+.order-status-save {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #173d63;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.order-status-save:hover:not(:disabled) {
+  background: #245681;
+}
+
+.order-status-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.order-status-feedback {
   padding: 15px;
   border-radius: 8px;
-  background: #f5f8fb;
-  color: #536779;
   font-size: 12px;
+  line-height: 1.6;
   font-weight: 600;
 }
 
+.order-status-feedback.success {
+  background: #e8f6ee;
+  color: #268653;
+}
+
+.order-status-feedback.error {
+  background: #fff0f0;
+  color: #c34e4e;
+}
+
+.order-status-layout .status-final-message {
+  margin: 0;
+  padding: 15px;
+  background: #edf1f5;
+  border-radius: 8px;
+  color: #718092;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.status-loader {
+  animation: status-spin 1s linear infinite;
+}
+
+@keyframes status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Design */
+
 @media (max-width: 700px) {
+  .orders-page {
+    padding: 5px 18px 25px;
+  }
+
   .orders-page-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -483,5 +646,10 @@
 
   .order-modal-header {
     padding: 17px;
+  }
+
+  .order-status-layout {
+    padding: 18px;
+    gap: 20px;
   }
 }
