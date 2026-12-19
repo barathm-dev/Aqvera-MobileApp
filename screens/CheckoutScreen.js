@@ -22,7 +22,7 @@ import {
 import { checkoutStyles as styles } from './CheckoutStyles';
 
 // Replace this after deploying your backend on Render
-const API_URL = 'https://YOUR-BACKEND.onrender.com';
+const API_URL = 'https://califncowaterapp-52wb.onrender.com';
 
 export default function CheckoutScreen({
   user,

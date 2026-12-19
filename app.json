@@ -23,6 +23,11 @@
     },
     "plugins": [
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "be55894b-fe1e-41bd-bdc6-238051cd7703"
+      }
+    }
   }
 }

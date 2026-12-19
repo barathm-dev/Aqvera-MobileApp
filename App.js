@@ -731,22 +731,24 @@ export default function App() {
             </View>
           )}
 
-          <Pressable
-            style={[
-              styles.loginButton,
-              isLoading && styles.disabledButton,
-            ]}
-            onPress={isRegistering ? handleRegister : handleLogin}
-            disabled={isLoading}
-          >
-            <Text style={styles.loginButtonText}>
-              {isLoading
-                ? 'Creating Account...'
-                : isRegistering
-                  ? 'Create Account'
-                  : `Login as ${role}`}
-            </Text>
-          </Pressable>
+        <Pressable
+  style={[
+    styles.loginButton,
+    isLoading && styles.disabledButton,
+  ]}
+  onPress={isRegistering ? handleRegister : handleLogin}
+  disabled={isLoading}
+>
+  <Text style={styles.loginButtonText}>
+    {isLoading
+      ? isRegistering
+        ? 'Creating Account...'
+        : 'Logging in...'
+      : isRegistering
+        ? 'Create Account'
+        : `Login as ${role}`}
+  </Text>
+</Pressable>
 
           <View style={styles.registerContainer}>
             <Text style={styles.registerText}>
