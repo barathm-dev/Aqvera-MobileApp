@@ -1,38 +1,38 @@
 
 import { useState } from 'react';
 
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import {
+  signInWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth';
 
 import { auth } from './firebase';
 import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
 
 export default function App() {
   const [loading, setLoading] = useState(false);
+  const [loggedInAdmin, setLoggedInAdmin] = useState(null);
 
   const handleLogin = async (email, password) => {
     try {
       setLoading(true);
 
-      // Sign in using Firebase Authentication
       const userCredential = await signInWithEmailAndPassword(
         auth,
         email,
         password
       );
 
-      // Check the secure admin permission
       const tokenResult = await userCredential.user.getIdTokenResult(true);
 
       if (tokenResult.claims.admin !== true) {
         await signOut(auth);
-
         alert('Access denied. This account is not an administrator.');
         return;
       }
 
-      alert('Admin login successful!');
-
-      // We'll open the Admin Dashboard here next.
+      setLoggedInAdmin(userCredential.user);
     } catch (error) {
       console.error('Admin Login Error:', error);
       alert('Login failed. Please check your email and password.');
@@ -40,6 +40,25 @@ export default function App() {
       setLoading(false);
     }
   };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setLoggedInAdmin(null);
+    } catch (error) {
+      console.error('Admin Logout Error:', error);
+      alert('Unable to log out. Please try again.');
+    }
+  };
+
+  if (loggedInAdmin) {
+    return (
+      <Dashboard
+        admin={loggedInAdmin}
+        onLogout={handleLogout}
+      />
+    );
+  }
 
   return (
     <Login
