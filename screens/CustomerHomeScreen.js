@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -45,20 +44,18 @@ export default function CustomerHomeScreen({
   onOrdersPress,
   cartCount,
   onProfilePress,
+  onServiceBookingPress,
 }) {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // Products received from Firestore
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Listen for product changes in Firestore
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, 'products'),
-
       (snapshot) => {
         const categoryOrder = [
           'Purifiers',
@@ -88,7 +85,6 @@ export default function CustomerHomeScreen({
         setLoading(false);
         setError('');
       },
-
       (firebaseError) => {
         console.log('Product loading error:', firebaseError);
         setError('Unable to load products. Please try again.');
@@ -99,47 +95,37 @@ export default function CustomerHomeScreen({
     return unsubscribe;
   }, []);
 
-
   const filteredProducts = products.filter((product) => {
-  const matchesSearch = product.name
-    .toLowerCase()
-    .includes(searchText.toLowerCase());
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(searchText.toLowerCase());
 
-  const matchesCategory =
-    selectedCategory === 'All' ||
-    product.category === selectedCategory;
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      product.category === selectedCategory;
 
-  return matchesSearch && matchesCategory;
-});
-
-console.log('Total Products:', products.length);
-console.log('Filtered Products:', filteredProducts.length);
-
+    return matchesSearch && matchesCategory;
+  });
 
   const handleNavigation = (screen) => {
-    if (screen === 'Home') {
-      return;
-    }
+    if (screen === 'Home') return;
 
     if (screen === 'Cart') {
-      if (onCartPress) onCartPress();
+      onCartPress?.();
       return;
     }
 
     if (screen === 'Orders') {
-      if (onOrdersPress) onOrdersPress();
+      onOrdersPress?.();
       return;
     }
 
     if (screen === 'Profile') {
-      if (onProfilePress) onProfilePress();
+      onProfilePress?.();
       return;
     }
 
-    Alert.alert(
-      screen,
-      `${screen} screen will be developed next.`
-    );
+    Alert.alert(screen, `${screen} screen will be developed next.`);
   };
 
   return (
@@ -150,7 +136,6 @@ console.log('Filtered Products:', filteredProducts.length);
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.logo}>AQVERA</Text>
 
@@ -164,10 +149,7 @@ console.log('Filtered Products:', filteredProducts.length);
           </Pressable>
         </View>
 
-        {/* Customer Greeting */}
-        <Text style={styles.greetingLabel}>
-          GOOD TO SEE YOU
-        </Text>
+        <Text style={styles.greetingLabel}>GOOD TO SEE YOU</Text>
 
         <Text style={styles.greeting}>
           Hello, {user?.fullName?.split(' ')[0] || 'Customer'}! 👋
@@ -177,7 +159,6 @@ console.log('Filtered Products:', filteredProducts.length);
           Find the right water solution for your home.
         </Text>
 
-        {/* Search */}
         <View style={styles.searchContainer}>
           <Text style={styles.searchIcon}>🔍</Text>
 
@@ -191,11 +172,8 @@ console.log('Filtered Products:', filteredProducts.length);
           />
         </View>
 
-        {/* Categories */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>
-            Shop by Category
-          </Text>
+          <Text style={styles.sectionTitle}>Shop by Category</Text>
 
           <Pressable onPress={() => setSelectedCategory('All')}>
             <Text style={styles.seeAll}>See all</Text>
@@ -214,23 +192,16 @@ console.log('Filtered Products:', filteredProducts.length);
               onPress={() => setSelectedCategory(category.name)}
             >
               <View style={styles.categoryIconContainer}>
-                <Text style={styles.categoryIcon}>
-                  {category.icon}
-                </Text>
+                <Text style={styles.categoryIcon}>{category.icon}</Text>
               </View>
 
-              <Text style={styles.categoryName}>
-                {category.name}
-              </Text>
+              <Text style={styles.categoryName}>{category.name}</Text>
             </Pressable>
           ))}
         </ScrollView>
 
-        {/* Promotional Banner */}
         <View style={styles.banner}>
-          <Text style={styles.bannerTag}>
-            BETTER WATER STARTS HERE
-          </Text>
+          <Text style={styles.bannerTag}>BETTER WATER STARTS HERE</Text>
 
           <Text style={styles.bannerTitle}>
             Pure Water. Better Living.
@@ -251,11 +222,39 @@ console.log('Filtered Products:', filteredProducts.length);
           </Pressable>
         </View>
 
-        {/* Featured Products */}
+        {/* Service Booking */}
+        <Pressable
+          onPress={onServiceBookingPress}
+          style={{
+            backgroundColor: '#E4F3FF',
+            borderRadius: 14,
+            padding: 17,
+            marginTop: 20,
+            marginBottom: 22,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#0877C9', fontSize: 12, fontWeight: 'bold' }}>
+              AQVERA SERVICE
+            </Text>
+
+            <Text style={{ color: '#12304A', fontSize: 18, fontWeight: 'bold', marginTop: 5 }}>
+              Need purifier service?
+            </Text>
+
+            <Text style={{ color: '#64748B', fontSize: 12, marginTop: 5 }}>
+              Book installation, repair or maintenance.
+            </Text>
+          </View>
+
+          <Text style={{ fontSize: 28 }}>🛠️</Text>
+        </Pressable>
+
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>
-            Featured Products
-          </Text>
+          <Text style={styles.sectionTitle}>Featured Products</Text>
 
           <Pressable onPress={() => setSelectedCategory('All')}>
             <Text style={styles.seeAll}>View all</Text>
@@ -268,13 +267,9 @@ console.log('Filtered Products:', filteredProducts.length);
           style={styles.productScroll}
         >
           {loading ? (
-            <Text style={styles.emptyText}>
-              Loading products...
-            </Text>
+            <Text style={styles.emptyText}>Loading products...</Text>
           ) : error ? (
-            <Text style={styles.emptyText}>
-              {error}
-            </Text>
+            <Text style={styles.emptyText}>{error}</Text>
           ) : filteredProducts.length > 0 ? (
             filteredProducts.map((product) => (
               <Pressable
@@ -288,9 +283,7 @@ console.log('Filtered Products:', filteredProducts.length);
                   </Text>
                 </View>
 
-                <Text style={styles.productName}>
-                  {product.name}
-                </Text>
+                <Text style={styles.productName}>{product.name}</Text>
 
                 <Text style={styles.productDescription}>
                   {product.description}
@@ -309,7 +302,6 @@ console.log('Filtered Products:', filteredProducts.length);
         </ScrollView>
       </ScrollView>
 
-      {/* Bottom Navigation */}
       <View style={styles.bottomNav}>
         {[
           { name: 'Home', icon: '⌂' },
@@ -342,10 +334,7 @@ console.log('Filtered Products:', filteredProducts.length);
           </Pressable>
         ))}
 
-        <Pressable
-          style={styles.navItem}
-          onPress={onLogout}
-        >
+        <Pressable style={styles.navItem} onPress={onLogout}>
           <Text style={styles.navIcon}>↪</Text>
           <Text style={styles.navLabel}>Logout</Text>
         </Pressable>

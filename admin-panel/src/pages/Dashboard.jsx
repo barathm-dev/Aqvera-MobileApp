@@ -13,8 +13,8 @@ import {
   Search,
   Bell,
   Package,
+  Wrench,
 } from 'lucide-react';
-
 
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -24,6 +24,7 @@ import Orders from './Orders';
 import Customers from './Customer';
 import Dealers from './Dealers';
 import Products from './Products';
+import ServiceDesk from './ServiceDesk';
 
 export default function Dashboard({ admin, onLogout }) {
   const [orders, setOrders] = useState([]);
@@ -32,7 +33,6 @@ export default function Dashboard({ admin, onLogout }) {
   const [error, setError] = useState('');
   const [activePage, setActivePage] = useState('dashboard');
 
-  // FETCH ORDERS AND CUSTOMERS FROM FIRESTORE
   useEffect(() => {
     let ordersLoaded = false;
     let usersLoaded = false;
@@ -46,9 +46,9 @@ export default function Dashboard({ admin, onLogout }) {
     const unsubscribeOrders = onSnapshot(
       collection(db, 'orders'),
       (snapshot) => {
-        const data = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
+        const data = snapshot.docs.map((item) => ({
+          id: item.id,
+          ...item.data(),
         }));
 
         setOrders(data);
@@ -64,35 +64,28 @@ export default function Dashboard({ admin, onLogout }) {
       }
     );
 
-    
-const unsubscribeUsers = onSnapshot(
-  collection(db, 'users'),
-  (snapshot) => {
-    const allUsers = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
+    const unsubscribeUsers = onSnapshot(
+      collection(db, 'users'),
+      (snapshot) => {
+        const allUsers = snapshot.docs.map((item) => ({
+          id: item.id,
+          ...item.data(),
+        }));
 
-    console.log('ALL FIRESTORE USERS:', allUsers);
+        setCustomers(
+          allUsers.filter((user) => user.role === 'Customer')
+        );
 
-    const customerUsers = allUsers.filter(
-      (user) => user.role === 'Customer'
+        usersLoaded = true;
+        checkLoading();
+      },
+      (error) => {
+        console.error('Customers Fetch Error:', error);
+        setError('Unable to load customer information.');
+        usersLoaded = true;
+        checkLoading();
+      }
     );
-
-    console.log('FILTERED CUSTOMERS:', customerUsers);
-
-    setCustomers(customerUsers);
-    usersLoaded = true;
-    checkLoading();
-  },
-  (error) => {
-    console.error('Customers Fetch Error:', error);
-    setError('Unable to load customer information.');
-    usersLoaded = true;
-    checkLoading();
-  }
-);
-
 
     return () => {
       unsubscribeOrders();
@@ -100,7 +93,6 @@ const unsubscribeUsers = onSnapshot(
     };
   }, []);
 
-  // DASHBOARD CALCULATIONS
   const totalOrders = orders.length;
 
   const pendingOrders = orders.filter(
@@ -124,7 +116,6 @@ const unsubscribeUsers = onSnapshot(
     })
     .slice(0, 5);
 
-  // STATISTICS CARDS
   const stats = [
     {
       title: 'Total Orders',
@@ -156,7 +147,6 @@ const unsubscribeUsers = onSnapshot(
     },
   ];
 
-  // FORMAT DATE
   const formatDate = (timestamp) => {
     if (!timestamp?.toDate) return '—';
 
@@ -167,7 +157,6 @@ const unsubscribeUsers = onSnapshot(
     });
   };
 
-  // ORDER STATUS COLORS
   const getStatusClass = (status) => {
     const value = (status || '').toLowerCase();
 
@@ -180,7 +169,6 @@ const unsubscribeUsers = onSnapshot(
     return 'unknown';
   };
 
-  // CUSTOMER INITIALS
   const getInitials = (name) => {
     if (!name) return 'C';
 
@@ -192,12 +180,27 @@ const unsubscribeUsers = onSnapshot(
       .join('');
   };
 
+  const pageTitles = {
+    dashboard: 'Dashboard',
+    orders: 'Orders',
+    products: 'Products',
+    customers: 'Customers',
+    dealers: 'Dealer Management',
+    services: 'Service Desk',
+  };
+
+  const pageDescriptions = {
+    dashboard: 'Overview of your AQVERA store.',
+    orders: 'View and manage customer orders.',
+    products: 'Add, edit and manage your product catalogue.',
+    customers: 'View and manage your registered customers.',
+    dealers: 'View and manage dealer registrations.',
+    services: 'View and manage customer service requests.',
+  };
+
   return (
     <div className="admin-layout">
-
-      {/* SIDEBAR */}
       <aside className="admin-sidebar">
-
         <div className="admin-brand">
           <div className="brand-icon">
             <Droplets size={25} />
@@ -205,13 +208,9 @@ const unsubscribeUsers = onSnapshot(
           <span>AQVERA</span>
         </div>
 
-        <div className="sidebar-section-label">
-          WORKSPACE
-        </div>
+        <div className="sidebar-section-label">WORKSPACE</div>
 
-        {/* SIDEBAR NAVIGATION */}
         <nav className="admin-navigation">
-
           <button
             className={`nav-item ${
               activePage === 'dashboard' ? 'active' : ''
@@ -234,39 +233,46 @@ const unsubscribeUsers = onSnapshot(
 
           <button
             className={`nav-item ${
-                activePage === 'customers' ? 'active' : ''
+              activePage === 'customers' ? 'active' : ''
             }`}
             onClick={() => setActivePage('customers')}
-            >
+          >
             <Users size={19} />
             <span>Customers</span>
-            </button>
+          </button>
 
-            <button
-                 className={`nav-item ${
-                activePage === 'dealers' ? 'active' : ''
+          <button
+            className={`nav-item ${
+              activePage === 'dealers' ? 'active' : ''
             }`}
-                onClick={() => setActivePage('dealers')}
-                >
-                <Users size={18} />
-                <span>Dealers</span>
-             </button>
+            onClick={() => setActivePage('dealers')}
+          >
+            <Users size={18} />
+            <span>Dealers</span>
+          </button>
 
-             <button
-                className={`nav-item ${
-                  activePage === 'products' ? 'active' : ''
-                }`}
-                onClick={() => setActivePage('products')}
-              >
-                <Package size={19} />
-                <span>Products</span>
-              </button>
+          <button
+            className={`nav-item ${
+              activePage === 'products' ? 'active' : ''
+            }`}
+            onClick={() => setActivePage('products')}
+          >
+            <Package size={19} />
+            <span>Products</span>
+          </button>
 
+          <button
+            className={`nav-item ${
+              activePage === 'services' ? 'active' : ''
+            }`}
+            onClick={() => setActivePage('services')}
+          >
+            <Wrench size={19} />
+            <span>Service Desk</span>
+          </button>
         </nav>
 
-        {/* ADMIN PROFILE AND LOGOUT */}
         <div className="sidebar-bottom">
-
           <div className="sidebar-admin-info">
             <div className="sidebar-avatar">A</div>
 
@@ -280,45 +286,17 @@ const unsubscribeUsers = onSnapshot(
             <LogOut size={18} />
             <span>Logout</span>
           </button>
-
         </div>
-
       </aside>
 
-      {/* MAIN CONTENT */}
       <main className="admin-main">
-
-        {/* TOP HEADER - SHARED BY ALL PAGES */}
         <header className="admin-topbar">
-
           <div className="topbar-title">
-            <h1>
-              {activePage === 'orders'
-                ? 'Orders'
-                : activePage === 'products'
-                ? 'Products'
-                : activePage === 'customers'
-                ? 'Customers'
-                : activePage === 'dealers'
-                ? 'Dealer Management'
-                : 'Dashboard'}
-            </h1>
-
-            <p>
-              {activePage === 'orders'
-                ? 'View and manage customer orders.'
-                : activePage === 'products'
-                ? 'Add, edit and manage your product catalogue.'
-                : activePage === 'customers'
-                ? 'View and manage your registered customers.'
-                : activePage === 'dealers'
-                ? 'View and manage dealer registrations.'
-                : 'Overview of your AQVERA store.'}
-            </p>
+            <h1>{pageTitles[activePage]}</h1>
+            <p>{pageDescriptions[activePage]}</p>
           </div>
 
           <div className="topbar-actions">
-
             <div className="admin-search">
               <Search size={17} />
               <span>Admin Panel</span>
@@ -339,40 +317,26 @@ const unsubscribeUsers = onSnapshot(
                 <span>{admin?.email}</span>
               </div>
             </div>
-
           </div>
-
         </header>
 
-        {/* PAGE CONTENT */}
-
         {activePage === 'orders' ? (
-
-              <Orders orders={orders} loading={loading} />
-
-            ) : activePage === 'products' ? (
-
-              <Products />
-
-            ) : activePage === 'customers' ? (
-
-              <Customers
-                customers={customers}
-                orders={orders}
-                loading={loading}
-              />
-
-            ) : activePage === 'dealers' ? (
-
-              <Dealers />
-
-            ) : (
-          /* DASHBOARD PAGE */
+          <Orders orders={orders} loading={loading} />
+        ) : activePage === 'products' ? (
+          <Products />
+        ) : activePage === 'customers' ? (
+          <Customers
+            customers={customers}
+            orders={orders}
+            loading={loading}
+          />
+        ) : activePage === 'dealers' ? (
+          <Dealers />
+        ) : activePage === 'services' ? (
+          <ServiceDesk />
+        ) : (
           <div className="admin-content">
-
-            {/* WELCOME BANNER */}
             <section className="welcome-banner">
-
               <div>
                 <span className="welcome-label">
                   AQVERA MANAGEMENT
@@ -388,14 +352,10 @@ const unsubscribeUsers = onSnapshot(
               <div className="welcome-water-icon">
                 <Droplets size={76} />
               </div>
-
             </section>
 
-            {/* STATISTICS */}
             <section className="overview-section">
-
               <div className="section-header">
-
                 <div>
                   <h2>Business Overview</h2>
                   <p>Monitor your store's key numbers.</p>
@@ -405,25 +365,19 @@ const unsubscribeUsers = onSnapshot(
                   <span className="live-dot"></span>
                   Live updates
                 </span>
-
               </div>
 
               {error && (
-                <div className="dashboard-error">
-                  {error}
-                </div>
+                <div className="dashboard-error">{error}</div>
               )}
 
               <div className="overview-grid">
-
                 {stats.map((stat) => {
                   const Icon = stat.icon;
 
                   return (
                     <div className="overview-card" key={stat.title}>
-
                       <div className="overview-card-top">
-
                         <div className={`overview-icon ${stat.color}`}>
                           <Icon size={22} />
                         </div>
@@ -432,7 +386,6 @@ const unsubscribeUsers = onSnapshot(
                           size={18}
                           className="overview-arrow"
                         />
-
                       </div>
 
                       <div className="overview-value">
@@ -448,20 +401,14 @@ const unsubscribeUsers = onSnapshot(
                           ? 'Loading information...'
                           : stat.description}
                       </div>
-
                     </div>
                   );
                 })}
-
               </div>
-
             </section>
 
-            {/* RECENT ORDERS */}
             <section className="orders-section">
-
               <div className="orders-section-header">
-
                 <div>
                   <h2>Recent Orders</h2>
                   <p>
@@ -476,31 +423,23 @@ const unsubscribeUsers = onSnapshot(
                       : `${orders.length} total orders`}
                   </span>
                 </div>
-
               </div>
 
               {loading ? (
-
                 <div className="orders-empty">
                   <Clock size={32} />
                   <h3>Loading orders</h3>
                   <p>Fetching the latest order information.</p>
                 </div>
-
               ) : recentOrders.length === 0 ? (
-
                 <div className="orders-empty">
                   <ShoppingBag size={36} />
                   <h3>No orders yet</h3>
                   <p>New customer orders will appear here.</p>
                 </div>
-
               ) : (
-
                 <div className="orders-table-container">
-
                   <table className="admin-orders-table">
-
                     <thead>
                       <tr>
                         <th>ORDER ID</th>
@@ -513,11 +452,8 @@ const unsubscribeUsers = onSnapshot(
                     </thead>
 
                     <tbody>
-
                       {recentOrders.map((order) => (
-
                         <tr key={order.id}>
-
                           <td>
                             <span className="table-order-id">
                               #{order.id.slice(0, 8).toUpperCase()}
@@ -526,13 +462,11 @@ const unsubscribeUsers = onSnapshot(
 
                           <td>
                             <div className="customer-cell">
-
                               <div className="customer-avatar">
                                 {getInitials(order.customerName)}
                               </div>
 
                               <div className="customer-details">
-
                                 <strong>
                                   {order.customerName || 'Customer'}
                                 </strong>
@@ -540,9 +474,7 @@ const unsubscribeUsers = onSnapshot(
                                 <span>
                                   {order.phone || 'No phone number'}
                                 </span>
-
                               </div>
-
                             </div>
                           </td>
 
@@ -551,7 +483,10 @@ const unsubscribeUsers = onSnapshot(
                           </td>
 
                           <td className="table-amount">
-                            ₹{Number(order.totalAmount || 0).toLocaleString('en-IN')}
+                            ₹
+                            {Number(order.totalAmount || 0).toLocaleString(
+                              'en-IN'
+                            )}
                           </td>
 
                           <td>
@@ -570,37 +505,25 @@ const unsubscribeUsers = onSnapshot(
                               {order.orderStatus || 'Unknown'}
                             </span>
                           </td>
-
                         </tr>
-
                       ))}
-
                     </tbody>
-
                   </table>
-
                 </div>
-
               )}
 
               <div className="orders-footer">
                 Showing {loading ? '—' : recentOrders.length} of{' '}
                 {loading ? '—' : orders.length} orders
               </div>
-
             </section>
 
-            {/* FOOTER */}
             <footer className="admin-footer">
               AQVERA Admin Panel <span>•</span> Pure Water. Better Living.
             </footer>
-
           </div>
-
         )}
-
       </main>
-
     </div>
   );
 }

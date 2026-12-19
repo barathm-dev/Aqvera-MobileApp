@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { db } from '../firebase';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 
 import {
   addDoc,
@@ -20,6 +21,9 @@ import {
 
 import { checkoutStyles as styles } from './CheckoutStyles';
 
+// Replace this after deploying your backend on Render
+const API_URL = 'https://YOUR-BACKEND.onrender.com';
+
 export default function CheckoutScreen({
   user,
   cartItems,
@@ -32,6 +36,7 @@ export default function CheckoutScreen({
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [pincode, setPincode] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('COD');
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   const subtotal = cartItems.reduce(
@@ -39,68 +44,10 @@ export default function CheckoutScreen({
     0
   );
 
-  
-const handlePlaceOrder = async () => {
-  // 1. Check whether the cart contains products
-  if (cartItems.length === 0) {
-    Alert.alert('Empty Cart', 'Please add products before placing an order.');
-    return;
-  }
+  const wait = (ms) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
 
-  // 2. Validate delivery details
-  if (
-    !fullName.trim() ||
-    !phone.trim() ||
-    !address.trim() ||
-    !city.trim() ||
-    !state.trim() ||
-    !pincode.trim()
-  ) {
-    Alert.alert(
-      'Missing Details',
-      'Please fill in all delivery address fields.'
-    );
-    return;
-  }
-
-  // 3. Validate phone number
-  if (!/^\d{10}$/.test(phone.trim())) {
-    Alert.alert(
-      'Invalid Phone Number',
-      'Please enter a valid 10-digit phone number.'
-    );
-    return;
-  }
-
-  // 4. Validate PIN code
-  if (!/^\d{6}$/.test(pincode.trim())) {
-    Alert.alert(
-      'Invalid PIN Code',
-      'Please enter a valid 6-digit PIN code.'
-    );
-    return;
-  }
-
-  // 5. Check customer authentication
-  if (!user?.uid) {
-    Alert.alert('Error', 'Customer information is missing. Please log in again.');
-    return;
-  }
-
-  // 6. Prevent duplicate submissions
-  if (isPlacingOrder) {
-    return;
-  }
-
-  try {
-    setIsPlacingOrder(true);
-
-    // 7. Calculate the order total
-    const deliveryCharge = 0;
-
-    const totalAmount = subtotal + deliveryCharge;
-
-    // 8. Prepare product details
+  const saveOrder = async (method, paymentStatus, paymentLinkId = null) => {
     const orderItems = cartItems.map((item) => ({
       productId: item.id,
       productName: item.name,
@@ -110,10 +57,8 @@ const handlePlaceOrder = async () => {
       itemTotal: item.price * item.quantity,
     }));
 
-    // 9. Prepare the order document
     const orderData = {
       userId: user.uid,
-
       customerName: fullName.trim(),
       phone: phone.trim(),
 
@@ -126,66 +71,158 @@ const handlePlaceOrder = async () => {
       },
 
       items: orderItems,
+      subtotal,
+      deliveryCharge: 0,
+      totalAmount: subtotal,
 
-      subtotal: subtotal,
-      deliveryCharge: deliveryCharge,
-      totalAmount: totalAmount,
-
-      paymentMethod: 'COD',
-      paymentStatus: 'Pending',
+      paymentMethod: method,
+      paymentStatus,
+      paymentLinkId,
       orderStatus: 'Placed',
-
       createdAt: serverTimestamp(),
     };
 
-    // 10. Save the order in Firestore
     const orderRef = await addDoc(
       collection(db, 'orders'),
       orderData
     );
 
-    // 11. Show confirmation after successful saving
     Alert.alert(
       'Order Placed Successfully!',
       `Your order ID is:\n${orderRef.id}`,
-      [
+      [{ text: 'OK', onPress: onOrderPlaced }]
+    );
+  };
+
+  const handlePlaceOrder = async () => {
+    if (cartItems.length === 0) {
+      Alert.alert('Empty Cart', 'Please add products before placing your order.');
+      return;
+    }
+
+    if (
+      !fullName.trim() ||
+      !phone.trim() ||
+      !address.trim() ||
+      !city.trim() ||
+      !state.trim() ||
+      !pincode.trim()
+    ) {
+      Alert.alert('Missing Details', 'Please fill in all delivery address fields.');
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone.trim())) {
+      Alert.alert('Invalid Phone Number', 'Enter a valid 10-digit phone number.');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(pincode.trim())) {
+      Alert.alert('Invalid PIN Code', 'Enter a valid 6-digit PIN code.');
+      return;
+    }
+
+    if (!user?.uid) {
+      Alert.alert('Error', 'Please log in again.');
+      return;
+    }
+
+    if (isPlacingOrder) return;
+
+    try {
+      setIsPlacingOrder(true);
+
+      // Cash on Delivery
+      if (paymentMethod === 'COD') {
+        await saveOrder('COD', 'Pending');
+        return;
+      }
+
+      // Create Razorpay payment link through backend
+      const createResponse = await fetch(
+        `${API_URL}/create-payment-link`,
         {
-          text: 'OK',
-          onPress: () => {
-            onOrderPlaced();
-          },
-        },
-      ]
-    );
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: Math.round(subtotal * 100),
+            name: fullName.trim(),
+            phone: phone.trim(),
+            email: user.email || '',
+          }),
+        }
+      );
 
-  } catch (error) {
-    console.log('Order Error:', error.code, error.message);
+      const paymentData = await createResponse.json();
 
-    Alert.alert(
-      'Order Failed',
-      'Unable to place your order. Please check your internet connection and try again.'
-    );
+      if (!createResponse.ok) {
+        throw new Error(paymentData.error || 'Unable to start payment.');
+      }
 
-  } finally {
-    setIsPlacingOrder(false);
-  }
-};
+      // Open Razorpay hosted checkout
+      await WebBrowser.openBrowserAsync(paymentData.paymentUrl);
 
+      // Check payment status from secure backend
+      let paymentSuccessful = false;
+
+      for (let attempt = 0; attempt < 15; attempt++) {
+        await wait(2000);
+
+        const verifyResponse = await fetch(
+          `${API_URL}/verify-payment/${paymentData.paymentLinkId}`
+        );
+
+        const verifyData = await verifyResponse.json();
+
+        if (!verifyResponse.ok) {
+          throw new Error(verifyData.error || 'Payment verification failed.');
+        }
+
+        if (verifyData.paid) {
+          paymentSuccessful = true;
+          break;
+        }
+
+        if (
+          ['cancelled', 'expired'].includes(verifyData.status)
+        ) {
+          break;
+        }
+      }
+
+      if (!paymentSuccessful) {
+        Alert.alert(
+          'Payment Not Confirmed',
+          'Your payment was not confirmed. If you completed payment, check its status before trying again.'
+        );
+        return;
+      }
+
+      // Save order only after backend confirms payment
+      await saveOrder(
+        'Razorpay',
+        'Paid',
+        paymentData.paymentLinkId
+      );
+
+    } catch (error) {
+      console.log('Checkout Error:', error);
+      Alert.alert(
+        'Checkout Error',
+        error.message || 'Unable to complete checkout.'
+      );
+    } finally {
+      setIsPlacingOrder(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <Pressable
-          style={styles.backButton}
-          onPress={onBack}
-        >
+        <Pressable style={styles.backButton} onPress={onBack}>
           <Text style={styles.backText}>‹</Text>
         </Pressable>
-
-        <Text style={styles.headerTitle}>
-          Checkout
-        </Text>
-
+        <Text style={styles.headerTitle}>Checkout</Text>
         <View style={styles.headerSpace} />
       </View>
 
@@ -194,9 +231,7 @@ const handlePlaceOrder = async () => {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionTitle}>
-          Delivery Address
-        </Text>
+        <Text style={styles.sectionTitle}>Delivery Address</Text>
 
         <View style={styles.formCard}>
           <Text style={styles.label}>Full Name</Text>
@@ -254,39 +289,59 @@ const handlePlaceOrder = async () => {
           />
         </View>
 
-        <Text style={styles.sectionTitle}>
-          Payment Method
-        </Text>
+        <Text style={styles.sectionTitle}>Payment Method</Text>
 
-        <View style={styles.paymentCard}>
+        <Pressable
+          onPress={() => setPaymentMethod('COD')}
+          style={[
+            styles.paymentCard,
+            {
+              borderWidth: 1,
+              borderColor: paymentMethod === 'COD' ? '#0284c7' : '#e2e8f0',
+              marginBottom: 10,
+            },
+          ]}
+        >
           <Text style={styles.paymentIcon}>💵</Text>
-
           <View style={styles.paymentInfo}>
-            <Text style={styles.paymentTitle}>
-              Cash on Delivery
-            </Text>
+            <Text style={styles.paymentTitle}>Cash on Delivery</Text>
+            <Text style={styles.paymentDescription}>Pay when your order arrives.</Text>
+          </View>
+          <Text style={styles.selectedText}>
+            {paymentMethod === 'COD' ? '✓' : '○'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setPaymentMethod('Razorpay')}
+          style={[
+            styles.paymentCard,
+            {
+              borderWidth: 1,
+              borderColor: paymentMethod === 'Razorpay' ? '#0284c7' : '#e2e8f0',
+            },
+          ]}
+        >
+          <Text style={styles.paymentIcon}>💳</Text>
+          <View style={styles.paymentInfo}>
+            <Text style={styles.paymentTitle}>Pay Online</Text>
             <Text style={styles.paymentDescription}>
-              Pay when your order arrives.
+              UPI, cards and net banking · Test Mode
             </Text>
           </View>
+          <Text style={styles.selectedText}>
+            {paymentMethod === 'Razorpay' ? '✓' : '○'}
+          </Text>
+        </Pressable>
 
-          <Text style={styles.selectedText}>✓</Text>
-        </View>
-
-        <Text style={styles.sectionTitle}>
-          Order Summary
-        </Text>
+        <Text style={styles.sectionTitle}>Order Summary</Text>
 
         <View style={styles.summaryCard}>
           {cartItems.map((item) => (
-            <View
-              key={item.id}
-              style={styles.summaryRow}
-            >
+            <View key={item.id} style={styles.summaryRow}>
               <Text style={styles.productName}>
                 {item.name} × {item.quantity}
               </Text>
-
               <Text style={styles.productPrice}>
                 ₹{(item.price * item.quantity).toLocaleString('en-IN')}
               </Text>
@@ -294,9 +349,7 @@ const handlePlaceOrder = async () => {
           ))}
 
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>
-              Delivery
-            </Text>
+            <Text style={styles.summaryLabel}>Delivery</Text>
             <Text style={styles.freeText}>Free</Text>
           </View>
 
@@ -310,20 +363,22 @@ const handlePlaceOrder = async () => {
           </View>
         </View>
 
-       <Pressable
-            style={styles.placeOrderButton}
-            onPress={handlePlaceOrder}
-            disabled={isPlacingOrder}
-            >
-            <Text style={styles.placeOrderText}>
-                {isPlacingOrder
-                ? 'Placing Order...'
-                : `Place Order · ₹${subtotal.toLocaleString('en-IN')}`}
-            </Text>
+        <Pressable
+          style={styles.placeOrderButton}
+          onPress={handlePlaceOrder}
+          disabled={isPlacingOrder}
+        >
+          <Text style={styles.placeOrderText}>
+            {isPlacingOrder
+              ? 'Please wait...'
+              : paymentMethod === 'COD'
+                ? `Place Order · ₹${subtotal.toLocaleString('en-IN')}`
+                : `Pay ₹${subtotal.toLocaleString('en-IN')}`}
+          </Text>
         </Pressable>
 
         <Text style={styles.footerText}>
-          Your order details will be confirmed before processing.
+          Your order will be confirmed after payment verification.
         </Text>
       </ScrollView>
     </SafeAreaView>
