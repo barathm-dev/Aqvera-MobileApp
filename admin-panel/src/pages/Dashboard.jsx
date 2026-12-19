@@ -20,6 +20,7 @@ import { db } from '../firebase';
 import './Dashboard.css';
 import Orders from './Orders';
 import Customers from './Customer';
+import Dealers from './Dealers';
 
 export default function Dashboard({ admin, onLogout }) {
   const [orders, setOrders] = useState([]);
@@ -238,6 +239,16 @@ const unsubscribeUsers = onSnapshot(
             <span>Customers</span>
             </button>
 
+            <button
+                 className={`nav-item ${
+                activePage === 'dealers' ? 'active' : ''
+            }`}
+                onClick={() => setActivePage('dealers')}
+                >
+                <Users size={18} />
+                <span>Dealers</span>
+             </button>
+
         </nav>
 
         {/* ADMIN PROFILE AND LOGOUT */}
@@ -269,19 +280,23 @@ const unsubscribeUsers = onSnapshot(
 
           <div className="topbar-title">
             <h1>
-              {activePage === 'dashboard'
-                    ? 'Dashboard'
-                    : activePage === 'orders'
-                    ? 'Orders'
-                    : 'Customers'}
+             {activePage === 'orders'
+                ? 'Orders'
+                : activePage === 'customers'
+                ? 'Customers'
+                : activePage === 'dealers'
+                ? 'Dealer Management'
+                : 'Dashboard'}
             </h1>
 
            <p>
-                {activePage === 'dashboard'
-                    ? "Welcome back! Here's what's happening with your store."
-                    : activePage === 'orders'
-                    ? 'Manage and track all customer orders.'
-                    : 'View and manage your registered customers.'}
+                {activePage === 'orders'
+                    ? 'View and manage customer orders.'
+                    : activePage === 'customers'
+                    ? 'View and manage your registered customers.'
+                    : activePage === 'dealers'
+                    ? 'View and manage dealer registrations.'
+                    : 'Overview of your AQVERA store.'}
                 </p>
           </div>
 
@@ -326,6 +341,8 @@ const unsubscribeUsers = onSnapshot(
                 loading={loading}
             />
 
+            ) : activePage === 'dealers' ? (
+            <Dealers />
             ) : (
 
           /* DASHBOARD PAGE */

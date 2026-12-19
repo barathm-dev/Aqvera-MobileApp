@@ -1,0 +1,457 @@
+
+.dealers-page {
+  width: 100%;
+  padding: 26px 30px 30px;
+  box-sizing: border-box;
+}
+
+.dealers-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 0 28px;
+}
+
+.dealers-heading h1 {
+  color: #172b4d;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 0 0 7px;
+}
+
+.dealers-heading p ,
+.dealers-toolbar p  {
+  color: #8491a5;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.dealer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.dealer-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #fff;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.dealer-stat-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.dealer-stat-icon.total {
+  color: #3569d4;
+  background: #eaf0ff;
+}
+
+.dealer-stat-icon.pending {
+  color: #d18a20;
+  background: #fff4df;
+}
+
+.dealer-stat-icon.approved {
+  color: #21966b;
+  background: #e6f7ef;
+}
+
+.dealer-stat-icon.rejected {
+  color: #d64c58;
+  background: #ffebed;
+}
+
+.dealer-stat-card p {
+  color: #8290a4;
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+
+.dealer-stat-card h2 {
+  color: #1c2c48;
+  font-size: 23px;
+  margin: 0;
+}
+
+.dealers-table-card {
+  background: #fff;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.dealers-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.dealers-toolbar h2 {
+  color: #1c2c48;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.dealer-search {
+  width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid #e5e9f0;
+  border-radius: 8px;
+  color: #8491a5;
+}
+
+.dealer-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  color: #263750;
+  font-size: 13px;
+  background: transparent;
+}
+
+.dealer-filters {
+  display: flex;
+  gap: 9px;
+  border-bottom: 1px solid #edf0f5;
+  margin-bottom: 15px;
+  overflow-x: auto;
+}
+
+.dealer-filters button {
+  border: none;
+  background: transparent;
+  color: #78869b;
+  padding: 10px 13px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+
+.dealer-filters button.active {
+  color: #2458bd;
+  border-bottom-color: #2458bd;
+  font-weight: 600;
+}
+
+.dealer-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dealer-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.dealer-table th {
+  color: #8290a4;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 13px 12px;
+  background: #f8f9fc;
+  white-space: nowrap;
+}
+
+.dealer-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #526078;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dealer-person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 190px;
+}
+
+.dealer-avatar,
+.dealer-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #315fc0;
+  background: #eaf0ff;
+  font-weight: 700;
+}
+
+.dealer-avatar {
+  width: 37px;
+  height: 37px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.dealer-person strong {
+  display: block;
+  color: #253650;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.dealer-person span {
+  display: block;
+  color: #8995a8;
+  font-size: 11px;
+}
+
+.dealer-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dealer-status.pending {
+  color: #b87918;
+  background: #fff3dc;
+}
+
+.dealer-status.approved {
+  color: #16845b;
+  background: #e5f7ee;
+}
+
+.dealer-status.rejected {
+  color: #c33d4c;
+  background: #ffeaed;
+}
+
+.dealer-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dealer-actions button,
+.dealer-modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dealer-view-btn {
+  color: #315fc0;
+  background: #edf2ff;
+}
+
+.dealer-approve-btn {
+  color: #fff;
+  background: #20966a;
+}
+
+.dealer-reject-btn {
+  color: #fff;
+  background: #d84f5c;
+}
+
+.dealer-actions button:disabled,
+.dealer-modal-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dealer-message {
+  text-align: center;
+  padding: 45px 15px;
+  color: #8290a4;
+  font-size: 13px;
+}
+
+.dealer-message.error {
+  color: #c33d4c;
+}
+
+.dealer-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(16, 28, 48, 0.55);
+}
+
+.dealer-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+}
+
+.dealer-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.dealer-modal-header h2 {
+  color: #1c2c48;
+  font-size: 18px;
+  margin: 0 0 5px;
+}
+
+.dealer-modal-header p {
+  color: #8995a8;
+  font-size: 12px;
+  margin: 0;
+}
+
+.dealer-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: #f1f3f7;
+  color: #647187;
+  border-radius: 7px;
+  width: 33px;
+  height: 33px;
+  cursor: pointer;
+}
+
+.dealer-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.dealer-profile-avatar {
+  width: 65px;
+  height: 65px;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.dealer-profile h3 {
+  color: #253650;
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.dealer-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  padding: 22px 0;
+}
+
+.dealer-details-list > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #6480b2;
+}
+
+.dealer-details-list section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dealer-details-list section span {
+  color: #8995a8;
+  font-size: 11px;
+}
+
+.dealer-details-list section strong {
+  color: #253650;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dealer-address {
+  border-top: 1px solid #edf0f5;
+  padding: 17px 0;
+}
+
+.dealer-address strong {
+  color: #8995a8;
+  font-size: 11px;
+}
+
+.dealer-address p {
+  color: #253650;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dealer-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.dealer-modal-actions button {
+  flex: 1;
+  padding: 11px;
+}
+
+@media (max-width: 1000px) {
+  .dealer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .dealers-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dealer-search {
+    width: auto;
+  }
+
+  .dealer-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dealers-table-card {
+    padding: 15px;
+  }
+
+  .dealer-modal-actions {
+    flex-direction: column;
+  }
+}
